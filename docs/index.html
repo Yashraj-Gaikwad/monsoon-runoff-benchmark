@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Monsoon runoff forecasts | CAMP 2027 · Yashraj Gaikwad</title><link rel="stylesheet" href="style.css">
+<header><strong>CAMP 2027</strong><span>IIT Kharagpur &nbsp; / &nbsp; Abstract 2.4.6</span><nav><a href="#results">Results</a><a href="#methods">Methods</a><a href="#data">Data ↓</a></nav></header>
+<main><h1>Monsoon runoff forecasts</h1>
+<p class="intro">Does a water-availability penalty improve next-day runoff forecasts? Compare 18 high-flow events across five west-flowing Indian catchments.</p>
+<div class="by">Yashraj Abhay Gaikwad &nbsp; · &nbsp; Illinois Institute of Technology</div>
+<section><div class="controls"><h2>Event explorer</h2><div class="pick"><button id="prev" aria-label="Previous event">←</button><select id="event" aria-label="Gauge and event dates"></select><button id="next" aria-label="Next event">→</button></div></div>
+<div class="layout"><article><div id="keys"></div><div id="graph"></div>
+<div class="readout"><input id="day" type="range" min="0" aria-label="Forecast date"><button id="peak">Observed peak</button></div>
+<div id="daily" aria-live="polite"></div></article>
+<aside><small id="number"></small><h3 id="station"></h3><div id="period"></div>
+<div id="score"></div><p id="finding"></p><a id="csv" download>Download event CSV ↓</a></aside></div>
+<p class="note" id="note"></p></section>
+<section id="results"><h2>Results across the test set</h2><p>The penalty reduced exceedances of estimated water availability from 24.2% to 21.5%. It lowered mean absolute error (MAE) in 8 of 18 events, while pooled event-day MAE rose from 10.03 to 10.23 mm/day.</p>
+<div class="scroll"><table><thead><tr><th>Forecast</th><th>Event MAE<br>mm/day</th><th>Peak-day MAE<br>mm/day</th><th>Timing MAE<br>days</th><th>False highs<br>days</th><th>Missed highs<br>days</th><th>Above proxy</th></tr></thead><tbody id="summary"></tbody></table></div>
+<p class="note">Errors cover 148 event days or 18 peaks. High-flow counts cover all 1,913 test gauge-days. Proxy rates use days with available target-day rainfall.</p>
+<h3>Change in MAE by event</h3><p class="note">Penalized GRU minus GRU, in mm/day. Negative values indicate lower error. Select a row to inspect that event.</p><div id="list"></div></section>
+<section id="methods"><h2>Methods and limitations</h2>
+<p><b>Forecasts.</b> Persistence repeats the latest flow. Both gated recurrent unit (GRU) models use 14 days of rainfall, discharge and estimated fast and slow storage. I averaged three matched runs per model. Training covered 1980–2009 and validation covered 2010–2014. Usable test observations span June–September in 2015–2018.</p>
+<p><b>Water availability.</b> A soft training penalty discourages runoff above estimated storage plus target-day rainfall. Future rainfall enters training and retrospective checks only. Exceeding this proxy does not establish a physical violation.</p>
+<p><b>Events.</b> The threshold is each gauge’s training monsoon 95th percentile. Highs up to seven days apart form one event, with three days added on either side. Peak-day error uses the observed maximum’s date. Timing error uses the difference between peak dates. Archived zeros may be gauge dropouts. Across the 11 windows without zeros, MAE changed from 6.29 to 6.54 mm/day.</p>
+<p>These statistical thresholds do not establish official flood-stage crossings. This daily experiment does not evaluate hourly flood warnings.</p></section>
+<section id="data"><h2>Data and downloads</h2><p><a href="held-out-predictions.csv" download>All test predictions (CSV)</a> &nbsp; · &nbsp; <a href="results.json" download>Benchmark results (JSON)</a> &nbsp; · &nbsp; <a href="https://doi.org/10.5281/zenodo.14999580">CAMELS-IND v2.2 ↗</a></p>
+<p><a href="https://github.com/Yashraj-Gaikwad/monsoon-runoff-benchmark">Source code and reproduction instructions on GitHub ↗</a></p>
+<p>Separate case study: <a href="replay.html">Karnaprayag gauge replay, August 2023 →</a> (CWC observations only).</p></section></main>
+<script src="study.js"></script><script src="explorer.js"></script></html>

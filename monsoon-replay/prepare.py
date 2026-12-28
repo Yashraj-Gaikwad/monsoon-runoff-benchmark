@@ -1,0 +1,17 @@
+import csv,json,shutil
+from pathlib import Path
+D=Path('dist')
+R=Path('../runoff-benchmark/results')
+D.mkdir(exist_ok=True)
+assert 'replay.js' in Path('replay.html').read_text(encoding='utf8')
+report=json.loads((R/'results.json').read_text())
+events={}
+with (R/'held-out-predictions.csv').open() as f:
+ reader=csv.DictReader(f)
+ for r in reader:
+  if r['event_id']:
+   events.setdefault(r['event_id'],[]).append([r['date']]+[float(r[k+'_mm_day']) if r[k+'_mm_day'] else None for k in ['observed','persistence','gru','penalty','storage_proxy_bound']])
+assert len(events)==18 and sum(map(len,events.values()))==148
+Path('study.js').write_text('const study='+json.dumps(dict(events=events,gauges=report['gauges'],metrics=report['metrics']),allow_nan=False))
+for name in ['index.html','replay.html','study.js','explorer.js','style.css','event.js','replay.js','karnaprayag-2023-08-13.csv']: shutil.copyfile(name,D/name)
+for name in ['held-out-predictions.csv','results.json']: shutil.copyfile(R/name,D/name)

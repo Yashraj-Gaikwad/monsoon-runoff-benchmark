@@ -1,0 +1,234 @@
+{
+  "data": "https://doi.org/10.5281/zenodo.14999580",
+  "train_end_exclusive": "2010-01-01",
+  "test_start": "2015-01-01",
+  "lookback_days": 14,
+  "forecast_days": 1,
+  "seeds": [
+    42,
+    123,
+    2026
+  ],
+  "fits": [
+    {
+      "seed": 42,
+      "weight": 0,
+      "validation_loss": 0.042787425220012665,
+      "epoch": 17
+    },
+    {
+      "seed": 42,
+      "weight": 1,
+      "validation_loss": 0.04989989846944809,
+      "epoch": 14
+    },
+    {
+      "seed": 123,
+      "weight": 0,
+      "validation_loss": 0.04232305660843849,
+      "epoch": 18
+    },
+    {
+      "seed": 123,
+      "weight": 1,
+      "validation_loss": 0.05041199177503586,
+      "epoch": 9
+    },
+    {
+      "seed": 2026,
+      "weight": 0,
+      "validation_loss": 0.042679112404584885,
+      "epoch": 17
+    },
+    {
+      "seed": 2026,
+      "weight": 1,
+      "validation_loss": 0.04869773983955383,
+      "epoch": 16
+    }
+  ],
+  "gauges": [
+    {
+      "id": "15003",
+      "name": "Ambarampalayam",
+      "area_km2": 950.0,
+      "threshold_mm_day": 1.7726096842105261,
+      "train_days": 10944,
+      "validation_monsoon_days": 610,
+      "test_monsoon_days": 366,
+      "candidate_events": 3,
+      "events": 1
+    },
+    {
+      "id": "15005",
+      "name": "Arangaly",
+      "area_km2": 1341.5,
+      "threshold_mm_day": 26.37763339545283,
+      "train_days": 10944,
+      "validation_monsoon_days": 610,
+      "test_monsoon_days": 345,
+      "candidate_events": 5,
+      "events": 3
+    },
+    {
+      "id": "15007",
+      "name": "Ayilam",
+      "area_km2": 555.8,
+      "threshold_mm_day": 15.099558114429652,
+      "train_days": 10944,
+      "validation_monsoon_days": 610,
+      "test_monsoon_days": 348,
+      "candidate_events": 7,
+      "events": 5
+    },
+    {
+      "id": "15008",
+      "name": "Bantwal",
+      "area_km2": 3295.4,
+      "threshold_mm_day": 63.37908259998781,
+      "train_days": 10944,
+      "validation_monsoon_days": 610,
+      "test_monsoon_days": 419,
+      "candidate_events": 5,
+      "events": 4
+    },
+    {
+      "id": "15030",
+      "name": "Thumpamon",
+      "area_km2": 838.7,
+      "threshold_mm_day": 21.759160605699282,
+      "train_days": 10944,
+      "validation_monsoon_days": 610,
+      "test_monsoon_days": 435,
+      "candidate_events": 5,
+      "events": 5
+    }
+  ],
+  "featured_event": {
+    "id": "15007_2015-06-25",
+    "gauge": "Ayilam",
+    "area_km2": 555.8,
+    "start": "2015-06-25",
+    "end": "2015-07-01",
+    "peak_date": "2015-06-28",
+    "peak_mm_day": 47.81691255847428
+  },
+  "metrics": {
+    "Persistence": {
+      "event_day_mae_mm": 11.740252569978137,
+      "peak_mae_mm": 0.0,
+      "peak_timing_mae_days": 1.0,
+      "false_high_flow_days": 23,
+      "missed_high_flow_days": 22,
+      "proxy_exceedance_percent": 23.732357553580762,
+      "observed_peak_day_mae_mm": 18.289661983551103
+    },
+    "GRU": {
+      "event_day_mae_mm": 10.025866183424691,
+      "peak_mae_mm": 7.364301938631641,
+      "peak_timing_mae_days": 0.9444444444444444,
+      "false_high_flow_days": 10,
+      "missed_high_flow_days": 24,
+      "proxy_exceedance_percent": 24.202822791427078,
+      "observed_peak_day_mae_mm": 19.828829043275192
+    },
+    "GRU + penalty": {
+      "event_day_mae_mm": 10.22959868268938,
+      "peak_mae_mm": 7.114053707697252,
+      "peak_timing_mae_days": 1.0,
+      "false_high_flow_days": 12,
+      "missed_high_flow_days": 25,
+      "proxy_exceedance_percent": 21.484579194981706,
+      "observed_peak_day_mae_mm": 19.82599160354274
+    }
+  },
+  "seed_metrics": {
+    "42": {
+      "Persistence": {
+        "event_day_mae_mm": 11.740252569978137,
+        "peak_mae_mm": 0.0,
+        "peak_timing_mae_days": 1.0,
+        "false_high_flow_days": 23,
+        "missed_high_flow_days": 22,
+        "proxy_exceedance_percent": 23.732357553580762
+      },
+      "GRU": {
+        "event_day_mae_mm": 9.971862147329961,
+        "peak_mae_mm": 6.940970891891854,
+        "peak_timing_mae_days": 1.0555555555555556,
+        "false_high_flow_days": 13,
+        "missed_high_flow_days": 24,
+        "proxy_exceedance_percent": 23.78463146889702
+      },
+      "GRU + penalty": {
+        "event_day_mae_mm": 10.29544789886368,
+        "peak_mae_mm": 7.572924912725938,
+        "peak_timing_mae_days": 1.0,
+        "false_high_flow_days": 12,
+        "missed_high_flow_days": 26,
+        "proxy_exceedance_percent": 21.53685311029796
+      }
+    },
+    "123": {
+      "Persistence": {
+        "event_day_mae_mm": 11.740252569978137,
+        "peak_mae_mm": 0.0,
+        "peak_timing_mae_days": 1.0,
+        "false_high_flow_days": 23,
+        "missed_high_flow_days": 22,
+        "proxy_exceedance_percent": 23.732357553580762
+      },
+      "GRU": {
+        "event_day_mae_mm": 10.022302650198963,
+        "peak_mae_mm": 7.786724562881158,
+        "peak_timing_mae_days": 1.3333333333333333,
+        "false_high_flow_days": 8,
+        "missed_high_flow_days": 25,
+        "proxy_exceedance_percent": 24.255096706743334
+      },
+      "GRU + penalty": {
+        "event_day_mae_mm": 10.264571517540613,
+        "peak_mae_mm": 8.244006890601595,
+        "peak_timing_mae_days": 1.0,
+        "false_high_flow_days": 11,
+        "missed_high_flow_days": 25,
+        "proxy_exceedance_percent": 21.38003136434919
+      }
+    },
+    "2026": {
+      "Persistence": {
+        "event_day_mae_mm": 11.740252569978137,
+        "peak_mae_mm": 0.0,
+        "peak_timing_mae_days": 1.0,
+        "false_high_flow_days": 23,
+        "missed_high_flow_days": 22,
+        "proxy_exceedance_percent": 23.732357553580762
+      },
+      "GRU": {
+        "event_day_mae_mm": 10.093512868068188,
+        "peak_mae_mm": 7.092575838249248,
+        "peak_timing_mae_days": 0.9444444444444444,
+        "false_high_flow_days": 10,
+        "missed_high_flow_days": 24,
+        "proxy_exceedance_percent": 24.411918452692106
+      },
+      "GRU + penalty": {
+        "event_day_mae_mm": 10.282466417983631,
+        "peak_mae_mm": 6.294519862436681,
+        "peak_timing_mae_days": 1.0,
+        "false_high_flow_days": 13,
+        "missed_high_flow_days": 25,
+        "proxy_exceedance_percent": 21.798222686879246
+      }
+    }
+  },
+  "nonzero_event_sensitivity": {
+    "events": 11,
+    "event_days": 85,
+    "event_day_mae_mm": {
+      "Persistence": 7.690843816910364,
+      "GRU": 6.291276752541014,
+      "GRU + penalty": 6.535108590242171
+    }
+  }
+}

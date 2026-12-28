@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#173e3a">
+  <title>Monsoon Hydrograph | CAMP 2027</title>
+  <style>
+    :root { color-scheme: light; --ink: #17312e; --muted: #4f655f; --paper: #f6f5ed; --card: #fffef9; --line: #d7dfd5; --teal: #21665e; --rust: #994b29; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.5 system-ui, sans-serif; }
+    a { color: var(--teal); text-underline-offset: 3px; }
+    header { background: #173e3a; color: white; }
+    .wrap { width: min(1100px, calc(100% - 48px)); margin-inline: auto; }
+    header .wrap { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-block: 17px; font-size: .85rem; }
+    header span { color: #cce0d7; }
+    main { padding-block: 38px 28px; }
+    h1, h2, p { margin: 0; }
+    h1 { font: 600 clamp(2.1rem, 5vw, 3.9rem)/1.06 Georgia, serif; letter-spacing: -.035em; }
+    h2 { font: 600 1.65rem/1.12 Georgia, serif; }
+    .intro { margin-top: 12px; color: var(--muted); max-width: 67ch; }
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) 240px; gap: 18px; align-items: stretch; margin-top: 26px; }
+    .card { border: 1px solid var(--line); background: var(--card); border-radius: 12px; padding: 20px; min-width: 0; }
+    .chart-head { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+    .legend { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: .8rem; }
+    .legend::before { content: ""; width: 25px; border-top: 3px solid var(--teal); }
+    .chart { margin-block: 13px 3px; }
+    svg { display: block; width: 100%; height: 285px; overflow: visible; }
+    .controls { display: flex; align-items: center; gap: 8px; padding-top: 13px; border-top: 1px solid var(--line); }
+    button, .button { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; border: 1px solid var(--line); border-radius: 7px; padding: 6px 11px; background: var(--card); color: var(--ink); text-decoration: none; font: inherit; font-size: .82rem; cursor: pointer; white-space: nowrap; }
+    button:hover, .button:hover { background: #e6efe8; }
+    button.primary { background: var(--teal); color: white; border-color: var(--teal); min-width: 75px; }
+    button.primary:hover { background: #184f49; }
+    input[type=range] { width: 100%; min-width: 20px; accent-color: var(--teal); cursor: pointer; }
+    :focus-visible { outline: 3px solid #ba7c3b; outline-offset: 3px; }
+    .readout { display: flex; flex-direction: column; justify-content: space-between; gap: 20px; background: #ebf0e8; }
+    .label { color: var(--muted); font-size: .86rem; }
+    .measure { font: 600 2.4rem/1.2 Georgia, serif; font-variant-numeric: lining-nums tabular-nums; }
+    .unit { font-size: .95rem; color: var(--muted); }
+    .stamp { color: var(--muted); font-size: .84rem; margin-top: 3px; }
+    hr { width: 100%; border: 0; border-top: 1px solid #d2dbd0; margin: 0; }
+    .context { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 17px; color: var(--muted); font-size: .85rem; }
+    .gridline { stroke: #dce4db; }
+    .axis { fill: #4f655f; font: 12px system-ui, sans-serif; }
+    .active-line { stroke: #994b29; stroke-width: 1.5; stroke-dasharray: 5 4; pointer-events: none; }
+    .active-dot { fill: #fffef9; stroke: #994b29; stroke-width: 2.5; pointer-events: none; }
+    @media (max-width: 760px) {
+      .wrap { width: calc(100% - 32px); }
+      main { padding-top: 29px; }
+      .layout { grid-template-columns: 1fr; gap: 10px; margin-top: 19px; }
+      .readout { grid-row: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 13px; }
+      .readout hr { display: none; }
+      .card { padding: 13px; }
+      .measure { font-size: 1.9rem; }
+      svg { height: 240px; }
+      .context { align-items: flex-start; }
+    }
+    @media (max-width: 410px) {
+      .context { flex-wrap: wrap; }
+      .measure { font-size: 1.55rem; }
+    }
+  </style>
+</head>
+<body>
+  <header><div class="wrap"><strong>CAMP 2027</strong><span>Abstract 2.4.6</span></div></header>
+  <main class="wrap">
+    <h1>Monsoon hydrograph</h1>
+    <p class="intro">Replay measured river discharge at Karnaprayag (P), Chamoli, Uttarakhand, on 13–14 August 2023. The series shows historical gauge observations.</p>
+    <div class="layout">
+      <section class="card" aria-labelledby="chart-title">
+        <div class="chart-head">
+          <h2 id="chart-title">River discharge</h2>
+          <span class="legend">CWC observations</span>
+        </div>
+        <div class="chart">
+          <svg id="hydrograph" role="img" aria-label="Observed river discharge on 13 and 14 August. The highest recorded value was 836 cubic metres per second at 02:15 on 14 August. Use the sample slider to inspect each time."></svg>
+        </div>
+        <div class="controls">
+          <button class="primary" id="play" type="button">Play</button>
+          <input id="sample" aria-label="Observation time" type="range" min="0" value="0" step="1">
+          <button id="peak" type="button">Go to peak</button>
+        </div>
+      </section>
+      <aside class="card readout" aria-label="Discharge readings">
+        <div>
+          <p class="label">Selected observation</p>
+          <p class="measure"><output id="discharge" for="sample"></output> <span class="unit">m³/s</span></p>
+          <p class="stamp" id="time"></p>
+        </div>
+        <hr>
+        <div>
+          <p class="label">Observed peak</p>
+          <p class="measure"><span id="peak-value"></span> <span class="unit">m³/s</span></p>
+          <p class="stamp" id="peak-time"></p>
+        </div>
+      </aside>
+    </div>
+    <div class="context">
+      <p><a id="source" href="https://nwdp.nwic.gov.in/dataset/river-discharge-telemetry-hourly-central-water-commission-cwc/resource/1b80bcae-de13-48ff-a08b-733a87167735">Source: Central Water Commission via the National Water Data Portal</a><br>192 observations at 15-minute intervals. Times are shown as archived.</p>
+      <a class="button" href="karnaprayag-2023-08-13.csv" download>Download event CSV</a>
+    </div>
+    <noscript><p>Enable JavaScript to replay observations. The event CSV is also available above.</p></noscript>
+  </main>
+  <script src="event.js"></script>
+  <script src="replay.js"></script>
+</body>
+</html>
