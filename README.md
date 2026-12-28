@@ -8,7 +8,7 @@ The completed study is a daily GRU pilot. The accepted abstract described an hou
 
 ## Original comparison
 
-The penalty reduced proxy exceedances from 24.2% to 21.5%. Observations exceeded the proxy on 438 of 1,913 eligible days (22.9%). The change in pooled event MAE was +0.20 mm/day (exploratory paired event bootstrap interval −0.25 to +0.70). All three models missed the first crossing in all 18 retained events. Persistence had the lowest observed-peak-day MAE.
+The penalty reduced proxy exceedances from 24.2% to 21.5%. Observations exceeded the proxy on 438 of 1,913 eligible days (22.9%). The change in pooled event MAE was +0.20 mm/day (exploratory paired event bootstrap interval −0.25 to +0.70). All three original models missed the first crossing in all 18 retained events. Persistence had the lowest observed-peak-day MAE among those three.
 
 |Model|All MAE|Event MAE|Peak-day MAE|High days detected / 35|False highs|Misses|
 |---|---:|---:|---:|---:|---:|---:|
@@ -43,6 +43,8 @@ The secondary controls use one thread per fit. Compare each positive-training ro
 |reference_1|10.230|2.689|0|
 |positive_train_0|9.942|2.471|0|
 |positive_train_1|10.157|2.684|0|
+
+The exploratory linear regression reused the test years. Its event MAE was 9.90 mm/day versus 10.03 for the original GRU. Its observed-peak-day MAE was 16.99 versus 18.29 mm/day for persistence. It detected 4 of 35 high days, missed 31 and produced 24 false highs. It caught 1 of 18 first crossings. These results do not establish a reliable warning system.
 
 ## Run locally
 

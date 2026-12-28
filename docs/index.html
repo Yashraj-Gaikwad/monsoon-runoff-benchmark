@@ -1,10 +1,10 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Monsoon runoff forecasts | CAMP 2027 · Yashraj Gaikwad</title><link rel="stylesheet" href="style.css?v=study2">
+<title>Monsoon runoff forecasts | CAMP 2027 · Yashraj Gaikwad</title><link rel="stylesheet" href="style.css?v=study201">
 <header><strong>CAMP 2027</strong><span>IIT Kharagpur &nbsp; / &nbsp; Abstract 2.4.6</span><nav><a href="#results">Results</a><a href="#methods">Methods</a><a href="#data">Data ↓</a></nav></header>
 <main><h1>Monsoon runoff forecasts</h1>
 <p class="intro">Does a water-availability penalty improve next-day runoff forecasts? Compare 18 high-flow events across five west-flowing Indian catchments.</p>
 <div class="by"><b>Yashraj Abhay Gaikwad</b> <span>School of Computing, Illinois Institute of Technology</span></div>
-<p class="lead">The penalty reduced proxy exceedances. Neither original GRU anticipated the first high day in any of 18 events. <a href="#experiments">Explore both experiments ↓</a></p>
+<p class="lead">The penalty reduced proxy exceedances. Neither original GRU anticipated the first high day in any of 18 events. The linear follow-up caught one. <a href="#experiments">Explore both experiments ↓</a></p>
 <section><div class="controls"><h2>Event explorer</h2><div class="pick"><button id="prev" aria-label="Previous event">←</button><select id="event" aria-label="Gauge and event dates"></select><button id="next" aria-label="Next event">→</button></div></div>
 <div class="layout"><article><div id="keys"></div><div id="graph"></div>
 <div class="readout"><input id="day" type="range" min="0" aria-label="Forecast date"><button id="peak">Observed peak</button></div>
@@ -18,7 +18,8 @@
 <p class="note">Errors cover 148 event days or 18 peaks. High-flow counts cover all 1,913 test gauge-days. Proxy rates use days with available target-day rainfall.</p>
 <div id="checks"></div>
 <p>The change in pooled event MAE was +0.20 mm/day. The exploratory 95% paired bootstrap interval was −0.25 to +0.70. We resampled 18 whole windows with replacement 20,000 times, pooling days within each resample. Shared storms and gauges limit independence. The sign remains uncertain.</p>
-<p>Persistence had the lowest peak-day error and detected 13 of 35 high days. None of the three original forecasts crossed the local threshold on the first high day or in the three preceding days. These are statistical events, not verified flood-stage alerts.</p>
+<p>Among the original three forecasts, persistence had the lowest peak-day error and detected 13 of 35 high days. None of the three original forecasts crossed the local threshold on the first high day or in the three preceding days. These are statistical events, not verified flood-stage alerts.</p>
+<h3>How did a simple linear model compare?</h3><p>The exploratory linear regression reused the test years. Its event MAE was 9.90 mm/day versus 10.03 for the original GRU. Its observed-peak-day MAE was 16.99 versus 18.29 mm/day for persistence. It detected 4 of 35 high days, missed 31 and produced 24 false highs. It caught 1 of 18 first crossings. These results do not establish a reliable warning system.</p><p class="note">This model uses 14 days of rainfall and runoff, with negative predictions clipped to zero. The event explorer shows the original three forecasts.</p>
 <h3>Change in MAE by event</h3><p class="note">Penalized GRU minus GRU, in mm/day. Negative values indicate lower error. Select a row to inspect that event.</p><div id="list"></div></section>
 <section id="experiments"><h2>What do storage and the penalty add?</h2>
 <p>These follow-up experiments reuse the previously examined test period. Each row averages predictions from the same three seeds. Only validation scores select the penalty weight.</p>
@@ -42,4 +43,4 @@
 <p><a href="diagnostics.json" download>Diagnostics (JSON)</a> · <a href="predictions.csv" download>Experiment predictions (CSV)</a> · <a href="fits.json" download>Training records (JSON)</a> · <a href="poster.pdf">A1 poster (PDF)</a></p>
 <p>Related work: <a href="https://proceedings.mlr.press/v139/hoedt21a.html">Hoedt et al. (2021), MC-LSTM</a> and <a href="https://hess.copernicus.org/articles/26/3377/2022/">Frame et al. (2022), extreme runoff prediction</a>.</p>
 <p>Separate case study: <a href="replay.html">Karnaprayag gauge replay, August 2023 →</a> (CWC observations only).</p></section></main>
-<script src="study.js?v=study2"></script><script src="explorer.js?v=study2"></script></html>
+<script src="study.js?v=study201"></script><script src="explorer.js?v=study201"></script></html>
