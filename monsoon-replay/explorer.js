@@ -72,3 +72,12 @@ $('prev').onclick=()=>choose(index-1)
 $('next').onclick=()=>choose(index+1)
 window.onresize=draw
 choose(events.findIndex(e=>e.id==='15008_2018-08-06'))
+
+// Transpose the desktop results on phones so every model stays visible.
+const compact=document.createElement('table')
+compact.className='compact'
+compact.setAttribute('aria-label','Test results by forecast')
+const metrics=['Event MAE (mm/day)','Peak MAE (mm/day)','Timing MAE (days)','False highs (days)','Missed highs (days)','Above proxy']
+const models=Array.from(summary.rows)
+compact.innerHTML='<thead><tr><th>Metric</th><th>Persist.</th><th>GRU</th><th>GRU + penalty</th></tr></thead><tbody>'+metrics.map((name,i)=>'<tr><th scope=row>'+name+'</th>'+models.map(row=>'<td>'+row.cells[i+1].textContent+'</td>').join('')+'</tr>').join('')+'</tbody>'
+document.querySelector('.scroll').after(compact)
