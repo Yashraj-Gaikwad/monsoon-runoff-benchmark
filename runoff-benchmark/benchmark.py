@@ -19,6 +19,7 @@ SEEDS = (42, 123, 2026)
 HISTORY = 14
 TRAIN_END = "2010-01-01"
 TEST_START = "2015-01-01"
+TEST_END = "2021-01-01"
 METHODS = ("Persistence", "GRU", "GRU + penalty")
 FORECAST_COLUMNS = ("persistence_mm_day", "gru_mm_day", "penalty_mm_day")
 DATASET = "https://doi.org/10.5281/zenodo.14999580"
@@ -118,7 +119,7 @@ def load_data(data_dir):
         eligible = np.isfinite(windows).all(axis=(1, 2)) & np.isfinite(target)
         train = eligible & train_period & np.isfinite(bound)
         validation = eligible & ~train_period & (dates < TEST_START) & monsoon
-        test = eligible & (dates >= TEST_START) & monsoon
+        test = eligible & (dates >= TEST_START) & (dates < TEST_END) & monsoon
         if min(train.sum(), validation.sum(), test.sum()) == 0:
             raise ValueError(f"Missing chronological split for {gauge_id}")
         gauges.append(Gauge(
@@ -183,7 +184,7 @@ def train_model(training, validation, seed, weight):
 
 def test_events(gauge):
     # The threshold is fixed from training only. Nearby exceedances form one event.
-    above = np.flatnonzero(gauge.monsoon & (gauge.dates >= TEST_START) & (gauge.q >= gauge.threshold))
+    above = np.flatnonzero(gauge.monsoon & (gauge.dates >= TEST_START) & (gauge.dates < TEST_END) & (gauge.q >= gauge.threshold))
     runs = np.split(above, np.flatnonzero(np.diff(above) > 7) + 1)
     events = []
     years = gauge.dates.astype("datetime64[Y]")

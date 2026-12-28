@@ -1,0 +1,87 @@
+{
+  "Ambarampalayam": {
+    "train": {
+      "days": 10944,
+      "target_zeros": 28,
+      "history_or_target_zero": 194
+    },
+    "validation": {
+      "days": 610,
+      "target_zeros": 0,
+      "history_or_target_zero": 0
+    },
+    "test": {
+      "days": 366,
+      "target_zeros": 0,
+      "history_or_target_zero": 0
+    }
+  },
+  "Arangaly": {
+    "train": {
+      "days": 10944,
+      "target_zeros": 1484,
+      "history_or_target_zero": 1691
+    },
+    "validation": {
+      "days": 610,
+      "target_zeros": 11,
+      "history_or_target_zero": 56
+    },
+    "test": {
+      "days": 345,
+      "target_zeros": 0,
+      "history_or_target_zero": 0
+    }
+  },
+  "Ayilam": {
+    "train": {
+      "days": 10944,
+      "target_zeros": 2488,
+      "history_or_target_zero": 3054
+    },
+    "validation": {
+      "days": 610,
+      "target_zeros": 157,
+      "history_or_target_zero": 244
+    },
+    "test": {
+      "days": 348,
+      "target_zeros": 64,
+      "history_or_target_zero": 171
+    }
+  },
+  "Bantwal": {
+    "train": {
+      "days": 10944,
+      "target_zeros": 1556,
+      "history_or_target_zero": 1720
+    },
+    "validation": {
+      "days": 610,
+      "target_zeros": 7,
+      "history_or_target_zero": 62
+    },
+    "test": {
+      "days": 419,
+      "target_zeros": 38,
+      "history_or_target_zero": 207
+    }
+  },
+  "Thumpamon": {
+    "train": {
+      "days": 10944,
+      "target_zeros": 1110,
+      "history_or_target_zero": 1420
+    },
+    "validation": {
+      "days": 610,
+      "target_zeros": 20,
+      "history_or_target_zero": 78
+    },
+    "test": {
+      "days": 435,
+      "target_zeros": 26,
+      "history_or_target_zero": 92
+    }
+  }
+}

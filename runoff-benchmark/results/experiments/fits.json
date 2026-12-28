@@ -1,0 +1,210 @@
+{
+  "python": "3.12.16",
+  "numpy": "2.5.5",
+  "torch": "2.16.0+cpu",
+  "threads": 3,
+  "selection": "minimum mean best validation Smooth L1 across three seeds, storage grid only",
+  "validation": {
+    "stores_0": 0.04259650160868963,
+    "stores_0.01": 0.04262009635567665,
+    "stores_0.1": 0.04275125761826833,
+    "stores_0.5": 0.04484321425358454,
+    "stores_1": 0.049669791013002396,
+    "stores_2": 0.06024732937415441,
+    "stores_5": 0.07794021318356197,
+    "masked_0": 0.04293200001120567,
+    "masked_1": 0.04974982887506485
+  },
+  "selected": "stores_0",
+  "fits": [
+    {
+      "config": "stores_0",
+      "seed": 42,
+      "weight": 0,
+      "validation_loss": 0.04278744384646416,
+      "epoch": 17
+    },
+    {
+      "config": "stores_0.01",
+      "seed": 42,
+      "weight": 0.01,
+      "validation_loss": 0.042770106345415115,
+      "epoch": 17
+    },
+    {
+      "config": "stores_0.1",
+      "seed": 42,
+      "weight": 0.1,
+      "validation_loss": 0.042783353477716446,
+      "epoch": 17
+    },
+    {
+      "config": "stores_0.5",
+      "seed": 42,
+      "weight": 0.5,
+      "validation_loss": 0.04493651166558266,
+      "epoch": 14
+    },
+    {
+      "config": "stores_1",
+      "seed": 42,
+      "weight": 1,
+      "validation_loss": 0.049899641424417496,
+      "epoch": 14
+    },
+    {
+      "config": "stores_2",
+      "seed": 42,
+      "weight": 2,
+      "validation_loss": 0.06036292016506195,
+      "epoch": 15
+    },
+    {
+      "config": "stores_5",
+      "seed": 42,
+      "weight": 5,
+      "validation_loss": 0.07823888957500458,
+      "epoch": 11
+    },
+    {
+      "config": "masked_0",
+      "seed": 42,
+      "weight": 0,
+      "validation_loss": 0.04297519847750664,
+      "epoch": 17
+    },
+    {
+      "config": "masked_1",
+      "seed": 42,
+      "weight": 1,
+      "validation_loss": 0.04984409362077713,
+      "epoch": 11
+    },
+    {
+      "config": "stores_0",
+      "seed": 123,
+      "weight": 0,
+      "validation_loss": 0.042322948575019836,
+      "epoch": 18
+    },
+    {
+      "config": "stores_0.01",
+      "seed": 123,
+      "weight": 0.01,
+      "validation_loss": 0.042413439601659775,
+      "epoch": 18
+    },
+    {
+      "config": "stores_0.1",
+      "seed": 123,
+      "weight": 0.1,
+      "validation_loss": 0.042759694159030914,
+      "epoch": 18
+    },
+    {
+      "config": "stores_0.5",
+      "seed": 123,
+      "weight": 0.5,
+      "validation_loss": 0.044819749891757965,
+      "epoch": 14
+    },
+    {
+      "config": "stores_1",
+      "seed": 123,
+      "weight": 1,
+      "validation_loss": 0.05041199177503586,
+      "epoch": 9
+    },
+    {
+      "config": "stores_2",
+      "seed": 123,
+      "weight": 2,
+      "validation_loss": 0.06169924885034561,
+      "epoch": 9
+    },
+    {
+      "config": "stores_5",
+      "seed": 123,
+      "weight": 5,
+      "validation_loss": 0.07927727699279785,
+      "epoch": 11
+    },
+    {
+      "config": "masked_0",
+      "seed": 123,
+      "weight": 0,
+      "validation_loss": 0.04301537200808525,
+      "epoch": 18
+    },
+    {
+      "config": "masked_1",
+      "seed": 123,
+      "weight": 1,
+      "validation_loss": 0.05077110975980759,
+      "epoch": 14
+    },
+    {
+      "config": "stores_0",
+      "seed": 2026,
+      "weight": 0,
+      "validation_loss": 0.042679112404584885,
+      "epoch": 17
+    },
+    {
+      "config": "stores_0.01",
+      "seed": 2026,
+      "weight": 0.01,
+      "validation_loss": 0.04267674311995506,
+      "epoch": 17
+    },
+    {
+      "config": "stores_0.1",
+      "seed": 2026,
+      "weight": 0.1,
+      "validation_loss": 0.04271072521805763,
+      "epoch": 18
+    },
+    {
+      "config": "stores_0.5",
+      "seed": 2026,
+      "weight": 0.5,
+      "validation_loss": 0.04477338120341301,
+      "epoch": 16
+    },
+    {
+      "config": "stores_1",
+      "seed": 2026,
+      "weight": 1,
+      "validation_loss": 0.04869773983955383,
+      "epoch": 16
+    },
+    {
+      "config": "stores_2",
+      "seed": 2026,
+      "weight": 2,
+      "validation_loss": 0.058679819107055664,
+      "epoch": 16
+    },
+    {
+      "config": "stores_5",
+      "seed": 2026,
+      "weight": 5,
+      "validation_loss": 0.07630447298288345,
+      "epoch": 16
+    },
+    {
+      "config": "masked_0",
+      "seed": 2026,
+      "weight": 0,
+      "validation_loss": 0.04280542954802513,
+      "epoch": 12
+    },
+    {
+      "config": "masked_1",
+      "seed": 2026,
+      "weight": 1,
+      "validation_loss": 0.04863428324460983,
+      "epoch": 16
+    }
+  ]
+}

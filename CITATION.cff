@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "Please cite the software and the CAMELS-IND source separately."
+title: "Monsoon runoff forecasts: a daily GRU benchmark"
+type: software
+version: "2.0.0"
+authors:
+  - family-names: Gaikwad
+    given-names: Yashraj Abhay
+    affiliation: "School of Computing, Illinois Institute of Technology"
+repository-code: "https://github.com/Yashraj-Gaikwad/monsoon-runoff-benchmark"
+license: MIT

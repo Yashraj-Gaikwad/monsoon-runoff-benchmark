@@ -1,23 +1,53 @@
-# Monsoon runoff forecasts
-Yashraj Abhay Gaikwad · Illinois Institute of Technology · CAMP 2027 · Abstract 2.4.6
+# Daily runoff forecasting during the Indian monsoon
 
-[Interactive explorer](https://yashraj-gaikwad.github.io/monsoon-runoff-benchmark/) · [ChatGPT Sites mirror](https://camp-2027-monsoon-hydrograph-246.peppyhamster32.chatgpt.site) · [Benchmark methods](runoff-benchmark/README.md)
+Yashraj Abhay Gaikwad · School of Computing, Illinois Institute of Technology · CAMP 2027 · P1-10
 
-Does a soft water-availability penalty improve one-day-ahead runoff forecasts? Across 18 high-flow windows at five CAMELS-IND gauges, the penalty reduced estimated supply exceedances from 24.2% to 21.5% of comparable test days. Event-day MAE rose from 10.03 to 10.23 mm/day. These retrospective daily results do not validate operational warnings.
+[Interactive explorer](https://yashraj-gaikwad.github.io/monsoon-runoff-benchmark/) · [Sites mirror](https://camp-2027-monsoon-hydrograph-246.peppyhamster32.chatgpt.site) · [Poster](docs/poster.pdf) · [Code and protocol](EXPERIMENT_PROTOCOL.md) · [Data checks](DATA_QUALITY.md)
 
-## Reproduce the explorer
+The completed study is a daily GRU pilot. The accepted abstract described an hourly CWC warning system and claimed better peaks and elimination of false surges. The completed evidence does not support those claims. No official flood stages or live warnings were evaluated.
 
-The saved predictions are included. From the repository root with Python 3.10 or later:
+## Original comparison
 
-```sh
-cd monsoon-replay
-python prepare.py
-python -m http.server 8000 --directory dist
-```
+The penalty reduced proxy exceedances from 24.2% to 21.5%. Observations exceeded the proxy on 438 of 1,913 eligible days (22.9%). The change in pooled event MAE was +0.20 mm/day (exploratory paired event bootstrap interval −0.25 to +0.70). All three models missed the first crossing in all 18 retained events. Persistence had the lowest observed-peak-day MAE.
 
-Open http://localhost:8000. To update Pages, copy the contents of dist into the repository's docs directory. The training instructions in runoff-benchmark require NumPy and PyTorch. Raw training archives are excluded.
+|Model|All MAE|Event MAE|Peak-day MAE|High days detected / 35|False highs|Misses|
+|---|---:|---:|---:|---:|---:|---:|
+|persistence|2.687|11.740|18.290|13|23|22|
+|gru|2.501|10.026|19.829|11|10|24|
+|penalty|2.689|10.230|19.826|10|12|25|
 
-## Sources
+## Follow-up experiments
 
-- [CAMELS-IND v2.2](https://doi.org/10.5281/zenodo.14999580), Mangukiya et al. See the dataset record for attribution and usage terms.
-- The separate Karnaprayag replay uses August 2023 CWC telemetry from the National Water Data Portal, linked on the replay page. It does not contribute to model scores.
+Validation selected weight 0 with storage features. The grid was run after inspecting earlier test results. All MAEs are in mm/day. Masking removes both direct storage inputs. The weight-one loss still uses storage for its proxy. Each model averages three seeds.
+
+|Storage / weight|Validation Smooth L1|Event MAE|All MAE|Above proxy|First crossings / 18|
+|---|---:|---:|---:|---:|---:|
+|stores_0|0.042597|10.026|2.501|24.20%|0|
+|stores_0.01|0.042620|10.053|2.498|24.15%|0|
+|stores_0.1|0.042751|10.134|2.482|23.78%|0|
+|stores_0.5|0.044843|10.249|2.585|22.69%|0|
+|stores_1|0.049670|10.230|2.689|21.54%|0|
+|stores_2|0.060247|10.446|2.903|19.60%|0|
+|stores_5|0.077940|10.599|3.259|16.62%|0|
+|masked_0|0.042932|9.852|2.479|24.46%|0|
+|masked_1|0.049750|9.956|2.518|22.43%|0|
+
+## Additional controls
+
+The secondary controls use one thread per fit. Compare each positive-training row with its corresponding reference. Removing training windows with any zero flow is a stress test. Real zero flows may be lost.
+
+|Control|Event MAE|All MAE|First crossings / 18|
+|---|---:|---:|---:|
+|linear|9.900|3.552|1|
+|reference_0|10.030|2.504|0|
+|reference_1|10.230|2.689|0|
+|positive_train_0|9.942|2.471|0|
+|positive_train_1|10.157|2.684|0|
+
+## Run locally
+
+Run `python -m http.server 8000 --directory docs` from the root. To rebuild, run `python prepare.py` in monsoon-replay and copy dist contents into docs. GitHub Pages serves docs. [Poster build](poster/README.md). [Data source and event definitions](runoff-benchmark/README.md).
+
+## Rights and related work
+
+MIT applies to original code only. Dataset records, conference materials, logos and third-party content remain under their respective terms. Cite [CAMELS-IND v2.2](https://doi.org/10.5281/zenodo.14999580). Karnaprayag telemetry is from the Central Water Commission via the National Water Data Portal, linked in the separate replay. Related studies: [Hoedt et al.](https://proceedings.mlr.press/v139/hoedt21a.html) and [Frame et al.](https://hess.copernicus.org/articles/26/3377/2022/).

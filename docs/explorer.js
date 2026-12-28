@@ -38,7 +38,7 @@ function choose(i){
 }
 function draw(){
  const r=e.r,j=+day.value,w=Math.max(310,$('graph').clientWidth),h=w<500?270:320
- const max=Math.max(1,...r.flatMap(a=>a.slice(1).filter((v,k)=>boxes[k].checked))),step=[.5,1,2,5,10,20,25,50,100,200,500,1000].find(s=>s*5>=max)||Math.ceil(max/5)
+ const max=Math.max(1,e.g.threshold_mm_day,...r.flatMap(a=>a.slice(1).filter((v,k)=>boxes[k].checked))),step=[.5,1,2,5,10,20,25,50,100,200,500,1000].find(s=>s*5>=max)||Math.ceil(max/5)
  X=i=>44+(w-74)*i/(r.length-1)
  const Y=v=>h-34-(h-76)*v/(5*step)
  let s='<svg role="img" aria-label="Daily runoff at '+e.g.name+'" viewBox="0 0 '+w+' '+h+'" font-size="12" fill="#46596b"><text x="3" y="22">mm/day</text>'
@@ -48,6 +48,8 @@ function draw(){
  s+='<text x="'+X(i)+'" y="'+(h-10)+'" text-anchor="middle">'+fmt(r[i][0]).slice(0,-5)+'</text>'
  }
  s+='<path stroke="#99acbd" d="M'+X(j)+' 35V'+(h-34)+'"/>'
+ const ht=e.g.threshold_mm_day
+ s+='<path stroke="#744698" stroke-dasharray="6 5" stroke-width="1.6" d="M44 '+Y(ht)+'H'+(w-30)+'"/><text x="'+(w-30)+'" y="22" text-anchor="end" fill="#744698">High flow ≥ '+ht.toFixed(2)+'</text>'
  for(const k of [4,1,2,3,0]){
  if(!boxes[k].checked)continue
  let path='',dots='',join=false
@@ -77,7 +79,28 @@ choose(events.findIndex(e=>e.id==='15008_2018-08-06'))
 const compact=document.createElement('table')
 compact.className='compact'
 compact.setAttribute('aria-label','Test results by forecast')
-const metrics=['Event MAE (mm/day)','Peak MAE (mm/day)','Timing MAE (days)','False highs (days)','Missed highs (days)','Above proxy']
-const models=Array.from(summary.rows)
+const metrics=['Event MAE (mm/day)','Peak-day MAE (mm/day)','Timing MAE (days)','False highs (days)','Missed highs (days)','Above proxy']
+const models=Array.from($('summary').rows)
 compact.innerHTML='<thead><tr><th>Metric</th><th>Persist.</th><th>GRU</th><th>GRU + penalty</th></tr></thead><tbody>'+metrics.map((name,i)=>'<tr><th scope=row>'+name+'</th>'+models.map(row=>'<td>'+row.cells[i+1].textContent+'</td>').join('')+'</tr>').join('')+'</tbody>'
 document.querySelector('.scroll').after(compact)
+
+const dg=study.diagnostics, ex=dg.experiments
+function evidence(id,head,rows){
+ const cell=(tag,v)=>'<'+tag+'>'+v+'</'+tag+'>'
+ $(id).innerHTML='<table class="evidence"><thead><tr>'+head.map(v=>cell('th',v)).join('')+'</tr></thead><tbody>'+rows.map(([name,...values])=>'<tr class="'+(name===dg.selected?'chosen':'')+'"><th scope="row">'+name.replace('stores_','')+'</th>'+values.map(v=>cell('td',v)).join('')+'</tr>').join('')+'</tbody></table>'
+}
+const f=v=>v.toFixed(2)
+evidence('checks',['Model','All-day MAE','Event bias','Hits / 35','Onsets / 18'],Object.entries(dg.original).map(([k,v],i)=>[names[i+1],v.all_mae.toFixed(3),f(v.event_bias),v.hits,v.first]))
+$('checks').insertAdjacentHTML('beforeend','<p class="note">MAE and signed bias (forecast minus observation) in mm/day. Onsets count predicted highs on the first observed high day.</p>')
+evidence('ablation',['Inputs','Weight','All MAE','Event MAE','Hits / 35'],['masked_0','masked_1','stores_0','stores_1'].map(k=>[k.startsWith('masked')?'Masked':'With stores',k.slice(-1),f(ex[k].all_mae),f(ex[k].event_mae),ex[k].hits]))
+function change(x){return (x<0?'lowered':'raised')+' event MAE by '+f(Math.abs(x))}
+$('storageText').textContent='Adding storage inputs '+change(ex.stores_0.event_mae-ex.masked_0.event_mae)+' mm/day at weight 0 and '+change(ex.stores_1.event_mae-ex.masked_1.event_mae)+' mm/day at weight 1. All MAEs are in mm/day.'
+evidence('grid',['Weight','Valid. loss','Event MAE','Above proxy','Onsets / 18'],Object.entries(ex).filter(([k])=>k.startsWith('stores_')).map(([k,v])=>[k,v.validation.toFixed(5),f(v.event_mae),v.above_pct.toFixed(1)+'%',v.first]))
+$('gridText').textContent='Validation selected weight '+dg.selected.split('_')[1]+'. The other test scores describe sensitivity. They were not used to choose the weight.'
+evidence('gauges',['Gauge','Events','GRU MAE','With penalty','Obs. above'],Object.entries(dg.by_gauge).map(([k,v])=>[k,v.events+'/'+v.candidate,f(v.gru),f(v.penalty),(100*v.observed_above/v.days).toFixed(1)+'%']))
+const more=document.createElement('details')
+more.innerHTML='<summary>Detection, zero records and additional baselines</summary><div id="detect"></div><p>Precision counts hits among predicted highs. Recall counts hits among observed highs. The critical success index (CSI) divides hits by hits plus misses and false highs. These are day-level rates.</p><div id="extra"></div><p>Errors in mm/day. The linear fit uses past rainfall and flow. The matched one-thread controls compare the full training set with training windows containing only positive flow. We kept validation and test dates unchanged. This stress test may discard real zeros.</p><p>Changing fast/slow retention from 0.35/0.80 to 0.45/0.90 to 0.55/0.95 resulted in 525, 438 and 352 measured exceedances respectively. This check varied only the proxy.</p>'
+$('experiments').append(more)
+evidence('detect',['Model','Precision','Recall','CSI'],Object.values(dg.original).map((v,i)=>[names[i+1],...[v.precision,v.recall,v.csi].map(t=>(t*100).toFixed(1)+'%')]))
+evidence('extra',['Control','All MAE','Event MAE','Onsets / 18'],Object.entries(dg.sensitivity).map(([k,v])=>[k.replace('positive_train_','Positive λ=').replace('reference_','Full λ='),f(v.all_mae),f(v.event_mae),v.first]))
+$('gridText').insertAdjacentHTML('afterend','<p class="note">Rerun check: the original weight-one forecasts exceeded the proxy 411 times. The rerun had 412, due to a difference under 0.001 mm/day at Ayilam on 29 August 2018. The event explorer retains the original forecasts.</p>')
