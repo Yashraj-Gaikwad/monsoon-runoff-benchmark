@@ -1,0 +1,4 @@
+numpy==2.5.5
+duckdb==2.0.1
+torch==2.16.0
+xgboost==3.5.0

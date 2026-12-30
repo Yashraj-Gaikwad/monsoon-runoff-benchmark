@@ -103,42 +103,31 @@ for i,(label,val) in enumerate(rows):
 t(744,955,'*Follow-up on the same test years. The two-store model balanced water within each window.',22,'reg',grey)
 t(62,952,'18 events   /   CAMELS-IND   /   Three runs per neural model',22,'reg',grey)
 box(62,977,1688,1033,pale)
-t(875,1014,'Neither approach improved average error. Peak-day error rose from 19.83 to 28.37 mm/day with the two-store model.',27,'bold',teal,.5)
-section(1095,'2','Hourly river levels   /   How close were the forecasts?')
-t(1688,1094,'Two river systems   •   2025–2026',24,'bold',grey,1)
-para(62,1147,628,'A separate GRU used 12 hours of local and upstream river levels plus local rain readings, usually recorded every three hours.',26)
-para(62,1286,628,'At Neamatighat, a simple linear model was closest on average. At Bantwal, repeating the latest level worked best.',26)
-t(744,1147,'Average absolute error in river height (cm)   •   Lower is better',25,'bold',grey)
-xx=[744,1066,1304,1516,1680]
-row(1198,xx,['Gauge','Ahead','Repeat last','Linear (ridge)','GRU'],True)
-line(744,1213,1688,1213)
-for i in range(4):
- group=s['hourly'][i*6:i*6+6];name,lead=group[0][0].split('_');y=1251+i*42
- if i==3:box(736,y-29,1688,y+9,pale)
- row(y,xx,[name,lead,*[format(m[3]*100,'.2f') for m in group[::2]]],i==3)
-line(62,1416,1688,1416)
-section(1475,'3','Early warning   /   Did the forecast catch the first hour above danger level?')
-t(62,1524,'Neamatighat, Brahmaputra   •   Danger level 85.54 m   •   Forecasts issued six hours earlier',27,'bold',grey)
-cross=[r for r in csv.DictReader((E/'Neamatighat_6h.csv').open()) if float(r['previous'])<85.54<=float(r['observed'])]
-assert len(cross)==3
-xx=[62,464,684,888]
-row(1582,xx,['Crossing date','Measured','GRU forecast','Result'],True)
-line(62,1596,896,1596)
-for i,r in enumerate(cross):
- hit=float(r['gru'])>=85.54
- row(1641+i*49,xx,[['25 June 2025','29 June 2026','19 July 2026'][i],r['observed']+' m',format(float(r['gru']),'.2f')+' m','Hit' if hit else 'Miss'],True,teal if hit else rust)
-t(62,1783,'Both simpler forecasts missed all three crossings.',24,'reg',grey)
-t(968,1600,'2 of 3 crossings caught',45,'title',teal)
-t(968,1650,'16 false-high hours',35,'bold',rust)
-para(968,1694,710,'These are hours below the danger line when the GRU predicted danger. At one hour ahead it missed both crossings with complete data.',25)
+t(875,1014,'Neither water budget beat the GRU. Peak-day error was 19.83 mm/day for the GRU and 28.37 for two stores.',27,'bold',teal,.5)
+section(1097,'2','Hourly river height   /   Can we spot the start of danger?')
+t(1688,1097,'19 gauges   •   Four river systems   •   2025–2026',24,'bold',grey,1)
+para(62,1149,1626,'I used 12 hours of local river changes, rainfall and upstream readings to predict river height 1, 3, 6, 12 and 24 hours ahead. I tested 105,379 forecasts at each lead time. These models had no water budget.',27)
+head(62,1266,'Six hours ahead')
+head(956,1266,'What counts as a hit?')
+para(956,1314,730,'A start is the first hour at or above the local danger level after 24 hours below it. A hit means the forecast made six hours earlier reached that level for the exact hour.',26)
+rows={r['model']:r for r in csv.DictReader(open(ROOT.parent/'expand/metrics.csv')) if r['site']=='ALL' and r['level']=='danger' and r['lead']=='6'}
+xx=[62,474,670,873]
+row(1322,xx,['Model','Error (cm)','Hits / 47','False hours'],True,grey)
+for j,(k,name) in enumerate(zip(['last','ridge5','tree','gru5','lstm5','ct5'],['Repeat current level','Ridge regression','XGBoost','GRU','LSTM','State-space'])):
+ y=1380+j*52;r=rows[k];line(62,y-36,873,y-36)
+ if j in (1,4):box(55,y-34,882,y+14,pale)
+ row(y,xx,[name,format(float(r['mae_cm']),'.2f'),r['caught24'],r['false_hours']],j in (1,4))
+para(62,1701,825,'Error is the average absolute difference in height. False hours count forecasts of danger when the river was below the line. Several may belong to one storm.',24)
+head(956,1482,'Did upstream readings help?')
+for i,(k,name) in enumerate([('gru2','Local height'),('gru3','+ local rain'),('gru5','+ upstream height')]):
+ y=1542+i*53;v=int(rows[k]['caught24']);t(956,y,name,26);box(1190,y-24,1190+v*26,y,teal if i==2 else grey);t(1206+v*26,y,str(v)+' hits',25,'bold')
+para(956,1701,730,'Adding upstream height to the GRU raised hits from 5 to 14. False hours also rose from 80 to 89. Each row adds one input to the previous row.',24)
 line(62,1811,1688,1811,teal,3)
-head(62,1865,'What this means for flood warnings')
-para(62,1912,1355,'A small average error can still hide a missed crossing. The six-hour result comes from only three crossings, and individual training runs caught 3, 0 and 3. These forecasts need independent testing before use in public warnings.',27)
-t(62,2007,'CAMELS-IND v2.2  •  Central Water Commission via diagram-chasing/cwc-flood-forecasts  •  CWC 2025 SOP, p. 12',22,'reg',grey)
+head(62,1865,'The smallest average error did not mean the most hits')
+para(62,1911,1360,'The LSTM had the lowest average error but caught only 11 starts. Ridge caught 18 and produced more false hours. Even ridge missed 29 starts. Linked gauges can share a storm, and these results need testing in real time.',27)
+t(62,2018,'CAMELS-IND v2.2   •   Central Water Commission via diagram-chasing/cwc-flood-forecasts   •   Exploratory study',22,'reg',grey)
 draw_qr(p,APP,side=190,x=1494,y=1818)
-t(1589,2020,'Explore the data',21,'bold',teal,.5)
-
-
+t(1589,2020,'Explore results',21,'bold',teal,.5)
 doc.subset_fonts()
 out=pdf.open();q=out.new_page(width=2520,height=2952);q.show_pdf_page(q.rect,doc,0)
 q.insert_link({'kind':pdf.LINK_URI,'uri':APP,'from':pdf.Rect(1494,1805,1689,2020)*pdf.Matrix(1.44,1.44)})

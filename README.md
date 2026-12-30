@@ -1,10 +1,18 @@
-# Daily runoff forecasting during the Indian monsoon
+# Monsoon river forecasts across India
 
 Yashraj Abhay Gaikwad · School of Computing, Illinois Institute of Technology · CAMP 2027 · P1-10
 
 [Interactive explorer](https://yashraj-gaikwad.github.io/monsoon-runoff-benchmark/) · [Sites mirror](https://camp-2027-monsoon-hydrograph-246.peppyhamster32.chatgpt.site) · [Poster](docs/poster.pdf) · [Code and protocol](EXPERIMENT_PROTOCOL.md) · [Data checks](DATA_QUALITY.md)
 
-## Three experiments
+## Hourly forecasts at 19 gauges
+
+[Methods, data and saved predictions](expand/) · [Full scores](expand/metrics.csv)
+
+At six hours ahead, LSTM had the lowest mean absolute error (3.22 cm) and caught 11 of 47 danger starts. Ridge caught 18 with 112 false hours versus 86 for LSTM. Adding upstream height to a GRU with local height and rain raised hits from 5 to 14 and false hours from 80 to 89.
+
+A start follows 24 hours below the station threshold. Each hit must match its exact hour. The 2025–26 test includes 105,379 eligible forecasts at each of five leads. Gauges share storms and two sites were previously inspected. The hourly models have no water budget. These are retrospective tests. The CWC archive subset is covered by ODbL 1.0 separately from the MIT code license.
+
+## Daily study and earlier two-gauge experiments
 
 [35 × 41 inch poster](docs/poster.pdf) · [Two-page report](camp_extension/CAMP-experiment-report.pdf) · [Recompute from saved predictions](camp_extension/README.txt)
 

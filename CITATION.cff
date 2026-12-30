@@ -1,8 +1,8 @@
 cff-version: 1.2.0
 message: "Please cite the software and the CAMELS-IND source separately."
-title: "Monsoon runoff forecasts: a daily GRU benchmark"
+title: "Monsoon river forecasts across India"
 type: software
-version: "3.0.0"
+version: "4.0.0"
 authors:
   - family-names: Gaikwad
     given-names: Yashraj Abhay
