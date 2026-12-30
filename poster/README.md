@@ -1,4 +1,5 @@
-# CAMP poster
-Run python poster/build.py on Windows with Calibri, Cambria, PyMuPDF and ReportLab. Outputs are CAMP-River-35x41.pdf and CAMP-River-A1.pdf in poster/. Print the corresponding PDF at actual size. Public copies are docs/poster.pdf and docs/poster-A1.pdf.
+# CAMP 2027 · P1-10
 
-The Ballia figure uses observations from ballia.csv (15 July 2025, 06:00 to noon) and fixed six-hour forecasts from expand/crossings.csv. The dot plot and hit counts use expand/metrics.csv. Daily mean absolute errors cover 148 event days and 18 observed peak days. Follow-up models used the same evaluation years.
+The presenter printed the bar-chart layout on A1. Both public PDF paths serve the same A1 copy. The original 35 × 41 inch artwork is scaled proportionally and centered. Run python poster/build.py on Windows with Calibri, Cambria, PyMuPDF and ReportLab to generate the original artwork and A1 copy.
+
+The paired charts compare error on 148 event days and 18 peak days. Hourly scores use expand/metrics.csv. The Ballia example runs from midnight to noon, with forecasts issued at 06:00. Observations are in ballia.csv and forecasts in expand/crossings.csv.

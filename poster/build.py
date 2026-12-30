@@ -43,7 +43,7 @@ from collections import defaultdict
 from statistics import mean
 
 APP='https://yashraj-gaikwad.github.io/monsoon-runoff-benchmark/'
-doc=pdf.open();p=doc.new_page(width=1750,height=2160)
+doc=pdf.open();p=doc.new_page(width=1750,height=2050)
 fonts={}
 for key,file in [('reg','calibri.ttf'),('bold','calibrib.ttf'),('title','cambriab.ttf')]:
  path='C:/Windows/Fonts/'+file
@@ -84,94 +84,84 @@ t(449,414,'School of Computing, Illinois Institute of Technology',27)
 t(1688,414,'ygaikwad@hawk.illinoistech.edu',25,'reg',teal,1)
 navy=ink
 ocean=(.025,.43,.43);orange=(.79,.30,.09);slate=(.33,.45,.54);mist=(.94,.965,.97)
-warm=(.735,.265,.065);ice=(.907,.95,.966);soft=(.93,.96,.95)
-original=t
-def t(x,y,s,n=26,f='reg',c=ink,a=0):
- original(x,y,s, max(n,27) if y>430 else n,f,c,a)
-def b(x,y,v,n=27,c=ink,a=0):t(x,y,v,n,'bold',c,a)
-def mid(x,y,v,n=27,c=ink):b(x,y,v,n,c,.5)
-def dot(x,y,c,r=9):p.draw_circle((x,y),r,color=white,width=2,fill=c)
-def arrow(x,y):
- line(x,y,x+53,y,teal,4)
- for dy in [-11,11]:line(x+40,y+dy,x+54,y,teal,4)
-box(0,441,1750,569,soft)
-for x,h,sub in [(285,'12 hours of observations','Local rain and river levels'),(855,'Forecast river height','1, 3, 6, 12 and 24 hours ahead'),(1435,'Check the target hour','Did the river reach the threshold?')]:
- mid(x,492,h,32,teal);t(x,535,sub,27,'reg',ink,.5)
-arrow(532,504);arrow(1101,504)
-head(62,627,'A 3 cm error can miss the start of danger')
-b(1688,627,'Ganga at Ballia   /   15 July 2025',28,grey,1)
-t(62,673,'At 06:00, two models predicted the height at noon. The river rose just 1.5 cm above the danger level.',29)
-v=[float(r['height_m']) for r in csv.DictReader(open(ROOT/'ballia.csv'))][6:]
-r=next(r for r in csv.DictReader(open(ROOT.parent/'expand/crossings.csv')) if r['target']=='Ballia' and r['time']=='2025-07-15T12' and r['lead']=='6' and r['level']=='danger')
-X=lambda i:193+i*148
-Y=lambda h:987-(float(h)-57.46)*1330
-for val in [57.48,57.52,57.56,57.60,57.64]:
- y=Y(val);line(170,y,1106,y,grid);t(148,y+9,f'{val:.2f}',26,'reg',grey,1)
-b(62,727,'Metres',25,grey)
-for i,h in enumerate(v):
- if i:line(X(i-1),Y(v[i-1]),X(i),Y(h),blue,6)
- dot(X(i),Y(h),blue,8)
- t(X(i),1020,f'{6+i:02}:00',26,'bold' if i in [0,6] else 'reg',ink,.5)
-p.draw_line((170,Y(r['threshold'])),(1106,Y(r['threshold'])),color=rust,width=3,dashes='[13 7] 0')
-b(205,774,'Archived danger level',26,rust)
-line(209,720,265,720,blue,5);dot(237,720,blue,8);b(285,728,'Observed river height',26,blue)
-for j,(name,k,c) in enumerate([('Ridge   ·   hit','ridge5',teal),('Observed','measured',blue),('Danger level','threshold',rust),('LSTM   ·   miss','lstm5',warm)]):
- y=724+66*j;yy=Y(r[k])
- line(1093,yy,1134,yy,c,2);line(1134,yy,1195,y-9,c,2);line(1195,y-9,1220,y-9,c,2)
- if k in ['ridge5','lstm5']:dot(X(6),yy,c,10)
- b(1240,y,name,28,c);b(1688,y,f"{float(r[k]):.3f} m",29,c,1)
-t(1240,983,'Six-hour forecasts for noon',26,'reg',grey)
-line(62,1050,1688,1050,teal,3)
-head(62,1104,'Six hours ahead, the ranking changed with the threshold')
-b(1688,1103,'19 gauges   /   2025–2026',26,grey,1)
-t(62,1147,'A start is the first hour at or above the level after 24 hours below it. A hit predicts it for that exact hour.',28)
+def label(x,y,s,c=teal):t(x,y,s,24,'bold',c)
+def dot(x,y,c,n=7):p.draw_circle((x,y),n,color=white,fill=c,width=1.6)
+def bar(x,y,w,c):box(x,y-16,x+w,y+3,c)
+def txt(x,y,s):t(x,y,s,24,'reg',grey)
+def section(y,n,title,detail):
+ line(62,y-44,1688,y-44,teal,3)
+ t(62,y,n,32,'bold',teal);t(127,y,title,36,'title')
+ t(1688,y,detail,24,'bold',grey,1)
+section(500,'01','Does a water budget improve daily runoff forecasts?','5 catchments  /  18 events  /  2015–2018')
+txt(62,548,'Both GRUs used 14 days of rain, runoff and estimated fast and slow storage to predict next-day runoff.')
+label(62,609,'Mean absolute error (mm/day)')
+label(419,609,'148 event days');label(1060,609,'18 peak days')
+daily=[('Repeat yesterday',11.74,18.29),('Linear regression*',9.90,16.99),('GRU',10.03,19.83),('GRU + penalty',10.23,19.83),('Two water stores*',12.90,28.37)]
+for j,(name,a,b) in enumerate(daily):
+ y=660+j*45;c=[slate,ocean,blue,slate,slate][j]
+ t(62,y,name,27,'bold' if j==1 else 'reg')
+ for x,v in [(419,a),(1060,b)]:
+  bar(x,y,17.7*v,c);t(x+17.7*v+14,y,f'{v:.2f}',26,'bold',c if j==1 else ink)
+for x in [419,1060]:line(x,628,x,849,grid,2)
+txt(62,887,'*Follow-ups reused the test years. The two-store model balanced water within each 14-day window.')
+t(62,930,'Neither water budget reduced event error. Runoff exceeded the estimated supply on 23% of test days.',27,'bold',teal)
+section(1010,'02','Which models caught a rising river six hours ahead?','19 gauges  /  4 river systems  /  2025–2026')
+txt(62,1056,'105,379 forecasts from historical records. A start is the first hour at or above the archived level after 24 hours below it.')
+txt(62,1092,'A hit requires predicting that crossing for the exact hour. These hourly models used no water budget.')
 scores={(r['model'],r['level']):r for r in csv.DictReader(open(ROOT.parent/'expand/metrics.csv')) if r['site']=='ALL' and r['lead']=='6'}
-b(62,1202,'Method')
-for x,label in [(618,'Mean absolute error (cm)'),(1010,'Danger hits'),(1286,'Warning hits'),(1567,'False danger hours')]:mid(x,1202,label,26)
-for j in range(0,9,2):
- x=392+j*49;t(x,1243,str(j),24,'reg',grey,.5);line(x,1256,x,1507,grid)
-for x,label in [(1010,'47 starts'),(1286,'92 starts'),(1567,'105,379 forecasts')]:t(x,1243,label,25,'reg',grey,.5)
-for i,(k,lab) in enumerate(zip(['last','ridge5','tree','gru5','lstm5','ct5'],['Repeat level','Ridge regression','XGBoost','GRU','LSTM','State-space'])):
- y=1290+42*i;d=scores[k,'danger'];w=scores[k,'warning'];c=teal if i==1 else warm if i==4 else grey
- b(62,y,lab,27,c);val=float(d['mae_cm']);x=392+49*val
- dot(x,y-9,c,11);b(x+20,y,f'{val:.2f}',26,c)
- for xx,a in [(1010,d),(1286,w)]:
-  u=int(a['caught24']);f=u/int(a['fresh24']);bg=tuple(1-(1-q)*f*1.25 for q in ocean)
-  if u==max(int(scores[m,a['level']]['caught24']) for m in ['last','ridge5','tree','gru5','lstm5','ct5']):bg=teal
-  box(xx-114,y-31,xx+114,y+7,bg);mid(xx,y,str(u),28,white if bg==teal else ink)
- mid(1567,y,d['false_hours'],27,c)
-t(62,1547,'False hours count forecasts of danger when the river stayed below it. Linked gauges can share a storm.',26,'reg',grey)
-line(62,1578,1688,1578,teal,3)
-head(62,1628,'Did water accounting help daily runoff forecasts?')
-b(1688,1627,'5 catchments   /   18 events   /   2015–2018',26,grey,1)
-for x,c,lab in [(65,blue,'148 event days'),(354,ocean,'18 peak days')]:
- box(x,1656,x+24,1678,c);b(x+36,1676,lab,25)
-b(938,1676,'Mean absolute error (mm/day)',24,grey,1)
-for i,(lab,a,zv) in enumerate([('Repeat yesterday',11.74,18.29),('Linear regression*',9.90,16.99),('GRU',10.03,19.83),('GRU + penalty',10.23,19.83),('Two stores*',12.90,28.37)]):
- y=1720+45*i;t(62,y,lab,26)
- for j,val in enumerate([a,zv]):
-  c=[blue,ocean][j];x=313+val*18.6;yy=y-22+17*j;box(313,yy,x,yy+13,c);b(x+12,yy+16,f'{val:.2f}',25,c)
-line(973,1652,973,1914)
-b(1008,1681,'Neither water budget beat the GRU.',30,teal)
-para(1008,1729,682,'Both GRUs used 14 days of rain, runoff and estimated storage. The penalty used a water supply estimate that runoff exceeded on 23% of test days.',26)
-para(1008,1852,678,'Two stores balanced water over 14 days. Hourly models had no water budget.',26)
-box(0,1932,1750,2160,ink)
-t(62,1979,'Ridge led at danger level. LSTM and XGBoost tied at warning level.',33,'title',white)
-t(62,2019,'Upstream data raised GRU danger hits from 5 to 14 and false hours from 80 to 89.',27,'reg',white)
-t(62,2058,'The 47 starts formed 18 groups by river and gaps of up to 72 hours.',27,'reg',white)
-t(62,2097,'*I later tested linear regression and the two-store model on the same 2015–2018 data.',27,'reg',white)
-t(62,2136,'CAMELS-IND v2.2   /   CWC archive via diagram-chasing   /   Thresholds need independent checks.',27,'reg',white)
-for i,s1 in enumerate(['Scan to explore','all 19 gauges']):t(1468,2033+i*38,s1,28,'bold',white,1)
-draw_qr(p,APP,side=188,x=1500,y=1950)
+for x,s in [(62,'Model'),(328,'Height error (cm)'),(675,'Danger hits / 47'),(1045,'Warning hits / 92'),(1450,'False danger hours')]:label(x,1157,s)
+for i,(k,name) in enumerate(zip(['last','ridge5','tree','gru5','lstm5','ct5'],['Repeat level','Ridge regression','XGBoost','GRU','LSTM','State-space'])):
+ r=scores[k,'danger'];w=scores[k,'warning'];y=1214+48*i
+ c={'ridge5':ocean,'lstm5':orange}.get(k,slate)
+ if i in (1,4):box(52,y-33,1698,y+12,pale if i==1 else (1,.95,.91))
+ t(62,y,name,26,'bold' if i in (1,4) else 'reg')
+ for x,num,fac in [(328,format(float(r['mae_cm']),'.2f'),32),(675,r['caught24'],14),(1045,w['caught24'],9)]:
+  width=float(num)*fac
+  if width:bar(x,y,width,c)
+  t(x+width+13,y,num,26,'bold')
+ t(1640,y,r['false_hours'],26,'bold',ink,1)
+txt(62,1503,'Error is the mean absolute difference in height. False hours count high forecasts when the river stayed below danger.')
+line(62,1532,1688,1532)
+t(62,1581,'One crossing at Ballia',32,'title')
+txt(62,1620,'15 July 2025  /  Forecast issued at 06:00 for noon')
+# Ballia observations from the hourly archive. Exported by the release check.
+v=[float(row['height_m']) for row in csv.DictReader((ROOT/'ballia.csv').open())]
+r=next(r for r in csv.DictReader(open(ROOT.parent/'expand/crossings.csv')) if r['target']=='Ballia' and r['time']=='2025-07-15T12' and r['lead']=='6' and r['level']=='danger')
+def Y(m):return 1780-(float(m)-57.34)*395
+def X(i):return 80+i*40
+for i in range(12):line(X(i),Y(v[i]),X(i+1),Y(v[i+1]),ink,5)
+p.draw_line((80,Y(r['threshold'])),(598,Y(r['threshold'])),color=rust,dashes='[8 6] 0',width=2)
+for i in [0,6,12]:
+ dot(X(i),Y(v[i]),ink);t(X(i),1816,['00:00','06:00','12:00'][i//6],22,'bold',grey,.5)
+for i,(lab,key,c) in enumerate([('Ridge','ridge5',ocean),('Observed','measured',ink),('Danger','threshold',rust),('LSTM','lstm5',orange)]):
+ y=1660+i*41
+ if key in ['ridge5','lstm5']:dot(585,Y(r[key]),c,6)
+ t(632,y,lab,24,'bold',c);t(944,y,f"{float(r[key]):.3f} m",24,'bold',c,1)
+line(981,1555,981,1810)
+t(1021,1581,'Did upstream data help?',32,'title')
+txt(1021,1620,'GRU danger hits  /  47 starts')
+for i,(k,lab) in enumerate([('gru2','Local height'),('gru3','+ local rain'),('gru5','+ upstream height')]):
+ y=1675+i*47;n=int(scores[k,'danger']['caught24']);t(1021,y,lab,25);bar(1255,y,n*25,slate if i!=2 else ocean);t(1268+n*25,y,str(n),26,'bold')
+txt(1021,1815,'False hours rose from 80 to 89 with upstream data.')
+box(0,1841,1750,2050,ink)
+t(62,1895,'The ranking changed with the threshold',37,'title',white)
+t(62,1941,'Ridge caught more danger starts (18 vs 11). LSTM caught more warning starts (29 vs 22).',26,'bold',white)
+t(62,1982,'The 47 danger starts formed 18 groups by river and gaps of up to 72 hours. Live testing is still needed.',24,'reg',white)
+t(62,2023,'CAMELS-IND v2.2   /   CWC via diagram-chasing/cwc-flood-forecasts   /   Archive levels not independently verified',22,'reg',white)
+t(1460,1910,'Explore all',23,'bold',white,1)
+t(1460,1940,'19 gauges',23,'bold',white,1)
+draw_qr(p,APP,side=179,x=1504,y=1856)
 doc.subset_fonts()
-out=pdf.open();q=out.new_page(width=2520,height=2952)
-q.show_pdf_page(q.rect,doc,0)
-q.insert_link({'kind':pdf.LINK_URI,'uri':APP,'from':pdf.Rect(1500,1950,1688,2138)*pdf.Matrix(2952/2160,2952/2160)+ (64,0,64,0)})
-out.save(ROOT/'CAMP-River-35x41.pdf',garbage=4,deflate=True)
+out=pdf.open();q=out.new_page(width=2520,height=2952);q.show_pdf_page(q.rect,doc,0)
+q.insert_link({'kind':pdf.LINK_URI,'uri':APP,'from':pdf.Rect(1504,1856,1683,2035)*pdf.Matrix(1.44,1.44)})
+out.set_metadata({'title':'CAMP 2027 | Monsoon runoff forecasts | P1-10','author':'Yashraj Abhay Gaikwad'})
+out.save(ROOT/'CAMP-2027-Poster-35x41-PRINT.pdf',garbage=4,deflate=True)
 
-a=pdf.open();pa=a.new_page(width=594*72/25.4,height=841*72/25.4)
-pa.show_pdf_page(pa.rect,doc,0)
-rect=pdf.Rect(1500,1950,1688,2138)
-scale=pa.rect.width/1750
-pa.insert_link({'kind':pdf.LINK_URI,'from':rect*pdf.Matrix(scale,scale)+(0,(pa.rect.height-2160*scale)/2,0,(pa.rect.height-2160*scale)/2),'uri':APP})
-a.save(ROOT/'CAMP-River-A1.pdf',deflate=True,garbage=4)
+# Fit the complete original artwork to A1, as printed for CAMP.
+a1=pdf.open()
+sheet=a1.new_page(width=594*72/25.4,height=841*72/25.4)
+sheet.show_pdf_page(sheet.rect,out,0)
+scale=sheet.rect.width/q.rect.width
+dy=(sheet.rect.height-q.rect.height*scale)/2
+sheet.insert_link({'kind':pdf.LINK_URI,'from':pdf.Rect(1504,1856,1683,2035)*pdf.Matrix(1.44*scale,1.44*scale)+(0,dy,0,dy),'uri':APP})
+a1.save(ROOT/'CAMP-2027-Poster-A1.pdf',garbage=4,deflate=True)
