@@ -1,11 +1,11 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Monsoon river forecasts | CAMP 2027 · Yashraj Gaikwad</title><link rel="stylesheet" href="style.css?v=study3">
-<header><strong>CAMP 2027</strong><span>IIT Kharagpur &nbsp; / &nbsp; Abstract 2.4.6</span><nav><a href="#daily">Runoff</a><a href="#hourly">Levels</a><a href="#danger">Warnings</a><a href="#data">Data</a></nav></header>
+<header><strong>CAMP 2027</strong><span>IIT Kharagpur &nbsp; / &nbsp; Abstract 2.4.6</span><nav><a href="#runoff">Runoff</a><a href="#hourly">Levels</a><a href="#danger">Warnings</a><a href="#data">Data</a></nav></header>
 <main><h1>Monsoon river forecasts</h1>
 <div class="by"><b>Yashraj Abhay Gaikwad</b> <span>School of Computing, Illinois Institute of Technology</span></div>
 <p class="lead">A forecast can be close on average and still miss a rising river. I tested daily runoff and hourly river height separately.</p>
 <p class="resources"><a href="poster.pdf?v=300">Conference poster (PDF)</a> · <a href="CAMP-experiment-report.pdf">Two-page report</a> · <a href="#dailyexplore">Explore 18 events</a></p>
-<section class="newstudy" id="daily"><h2>1. Does a water budget help?</h2>
+<section class="newstudy" id="runoff"><h2>1. Does a water budget help?</h2>
 <p>Rain and stored water feed a river. I used 14 days of data to predict the next day’s runoff at five Indian gauges. A gated recurrent unit (GRU) is a neural network that remembers patterns in earlier observations.</p>
 <p>One GRU received an extra training cost for predicting more water than the estimated supply. A separate model tracked water entering, leaving and remaining in two stores. Neither approach improved average accuracy.</p>
 <h3>Daily error across 18 events</h3><p class="note">Average absolute error in mm/day across 148 days, 2015–2018. Shorter bars mean smaller errors.</p><div class="errbar"><span>Repeat yesterday</span><i style="width:90.31%"></i><b>11.74</b></div><div class="errbar"><span>Linear regression</span><i style="width:76.15%"></i><b>9.90</b></div><div class="errbar"><span>GRU</span><i style="width:77.15%"></i><b>10.03</b></div><div class="errbar"><span>GRU with penalty</span><i style="width:78.69%"></i><b>10.23</b></div><div class="errbar"><span>Two water stores</span><i style="width:99.19%"></i><b>12.90</b></div><p>The two-store model missed 34 of 35 high days. Its peak-day error was 28.37 mm/day versus 19.83 for the plain GRU. The arithmetic balances inside each window, but the starting water supply is only an estimate. The linear and two-store comparisons reused the same test years.</p></section>
