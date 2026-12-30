@@ -22,7 +22,7 @@ Both daily GRUs used estimated fast and slow storage. Observations exceeded the 
 
 ## Daily study and earlier two-gauge experiments
 
-[35 × 41 inch poster](docs/poster.pdf) · [Two-page report](camp_extension/CAMP-experiment-report.pdf) · [Recompute from saved predictions](camp_extension/README.txt)
+[Visual poster, 35 × 41 inches](docs/poster.pdf) · [Ballia observations](poster/ballia.csv) · [Two-page report](camp_extension/CAMP-experiment-report.pdf) · [Recompute from saved predictions](camp_extension/README.txt)
 
 1. **Daily runoff.** On 148 event days at five Indian gauges, mean absolute error was 10.03 mm/day for a GRU, 10.23 with a soft water penalty and 12.90 for a separate two-store model. Its accounting closes inside each window. Initial storage is estimated and reset for each window.
 2. **Hourly river height.** A separate GRU used local and upstream river levels plus available local rainfall. At six hours, ridge regression was closest on average at Neamatighat (2.83 cm) and persistence at Bantwal (7.04 cm). This model does not enforce a water balance.

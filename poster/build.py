@@ -82,54 +82,77 @@ box(0,359,1750,365,teal)
 t(62,414,'Yashraj Abhay Gaikwad',34,'bold')
 t(449,414,'School of Computing, Illinois Institute of Technology',27)
 t(1688,414,'ygaikwad@hawk.illinoistech.edu',25,'reg',teal,1)
-box(0,436,1750,535,pale)
-t(875,478,'Did water accounting help? Which forecasts caught a rising river?',36,'title',teal,.5)
-t(875,515,'Daily runoff and hourly river height were separate tests. Only the daily models used water accounting.',26,'reg',ink,.5)
-E=RESULTS.parent.parent/'camp_extension'
-s=json.loads((E/'scores.json').read_text())
-def row(y,xx,ls,b=False,c=ink):
- for j,(x,v) in enumerate(zip(xx,ls)):t(x,y,str(v),25,'bold' if b else 'reg',c,int(j!=0))
-def section(y,n,name):
- box(62,y-34,111,y+10,teal);t(86,y,n,30,'bold',white,.5);head(130,y,name)
-section(600,'1','Daily runoff   /   Adding a water budget did not lower average error')
-t(1688,599,'Five Indian catchments   •   2015–2018',24,'bold',grey,1)
-para(62,652,630,'A gated recurrent unit (GRU) learns which inputs to remember. Both GRUs used 14 days of rain, runoff and estimated fast and slow storage to predict next-day runoff.',25)
-para(62,801,630,'I trained one GRU with a penalty for exceeding estimated water supply. Observed runoff exceeded that estimate on 23% of test days. A separate model balanced water in two stores within each 14-day window.',25)
-t(744,650,'Mean absolute error on 148 event days (mm/day)   •   Lower is better',25,'bold',grey)
-rows=[('Repeat yesterday',s['daily']['persistence'][1]),('Linear regression*',diag['sensitivity']['linear']['event_mae']),('GRU',s['daily']['gru'][1]),('GRU with penalty',s['daily']['penalty'][1]),('Two water stores*',s['daily']['mean'][1])]
-for i,(label,val) in enumerate(rows):
- y=711+i*48;t(744,y,label,26,'bold' if i==4 else 'reg')
- box(995,y-22,995+val*45,y+1,[grey,grey,blue,teal,rust][i]);t(1012+val*45,y,format(val,'.2f'),26,'bold')
-t(744,955,'*Linear regression and the two-store model reused the same test years.',22,'reg',grey)
-t(62,952,'18 events   /   CAMELS-IND   /   Three runs per neural model',22,'reg',grey)
-box(62,977,1688,1033,pale)
-t(875,1014,'Peak-day error (mm/day) was 16.99 for linear regression, 19.83 for both GRUs and 28.37 for two stores.',27,'bold',teal,.5)
-section(1097,'2','Hourly river height   /   Can we spot the start of danger?')
-t(1688,1097,'19 gauges   •   Four river systems   •   2025–2026',24,'bold',grey,1)
-para(62,1149,1626,'I tested 105,379 forecasts on past data at each lead time (1, 3, 6, 12 and 24 hours). Models used 12 hours of local and upstream river readings and local rain. The hourly models had no water budget.',27)
-head(62,1266,'Six hours ahead')
-head(956,1266,'What counts as a hit?')
-para(956,1314,730,'A start is the first hour at or above the archived danger level after 24 hours below it. A hit predicts that level or higher for that exact hour. I used CWC archive levels without independent verification.',25)
-rows={r['model']:r for r in csv.DictReader(open(ROOT.parent/'expand/metrics.csv')) if r['site']=='ALL' and r['level']=='danger' and r['lead']=='6'}
-xx=[62,474,670,873]
-row(1322,xx,['Model','Error (cm)','Hits / 47','False hours'],True,grey)
-for j,(k,name) in enumerate(zip(['last','ridge5','tree','gru5','lstm5','ct5'],['Repeat current level','Ridge regression','XGBoost','GRU','LSTM','State-space'])):
- y=1380+j*52;r=rows[k];line(62,y-36,873,y-36)
- if j in (1,4):box(55,y-34,882,y+14,pale)
- row(y,xx,[name,format(float(r['mae_cm']),'.2f'),r['caught24'],r['false_hours']],j in (1,4))
-para(62,1701,825,'Error is the average absolute difference in height. False hours count forecasts of danger when the river was below the line. Several may belong to one storm.',24)
-head(956,1482,'Did upstream readings help the GRU?')
-for i,(k,name) in enumerate([('gru2','Local height'),('gru3','+ local rain'),('gru5','+ upstream height')]):
- y=1542+i*53;v=int(rows[k]['caught24']);t(956,y,name,26);box(1190,y-24,1190+v*26,y,teal if i==2 else grey);t(1206+v*26,y,str(v)+' hits',25,'bold')
-para(956,1701,730,'Adding upstream height to the GRU raised hits from 5 to 14. False hours also rose from 80 to 89. Each row adds one input to the previous row.',24)
-line(62,1811,1688,1811,teal,3)
-head(62,1865,'Six hours ahead, the ranking changed with the threshold')
-para(62,1911,1360,'LSTM had the lowest average error. Ridge caught more danger starts (18 vs 11 of 47), but LSTM caught more warning starts (29 vs 22 of 92). The 47 danger starts formed 18 groups when linked by river and gaps of up to 72 hours. These forecasts still need live testing.',25)
-t(62,2018,'CAMELS-IND v2.2   •   Central Water Commission via diagram-chasing/cwc-flood-forecasts   •   Exploratory study',22,'reg',grey)
-draw_qr(p,APP,side=190,x=1494,y=1818)
-t(1589,2020,'Explore results',21,'bold',teal,.5)
+navy=ink
+ocean=(.025,.43,.43);orange=(.79,.30,.09);slate=(.33,.45,.54);mist=(.94,.965,.97)
+def label(x,y,s,c=teal):t(x,y,s,24,'bold',c)
+def dot(x,y,c,n=7):p.draw_circle((x,y),n,color=white,fill=c,width=1.6)
+def bar(x,y,w,c):box(x,y-16,x+w,y+3,c)
+def txt(x,y,s):t(x,y,s,24,'reg',grey)
+def section(y,n,title,detail):
+ line(62,y-44,1688,y-44,teal,3)
+ t(62,y,n,32,'bold',teal);t(127,y,title,36,'title')
+ t(1688,y,detail,24,'bold',grey,1)
+section(500,'01','Does a water budget improve daily runoff forecasts?','5 catchments  /  18 events  /  2015–2018')
+txt(62,548,'Both GRUs used 14 days of rain, runoff and estimated fast and slow storage to predict next-day runoff.')
+label(62,609,'Mean absolute error (mm/day)')
+label(419,609,'148 event days');label(1060,609,'18 peak days')
+daily=[('Repeat yesterday',11.74,18.29),('Linear regression*',9.90,16.99),('GRU',10.03,19.83),('GRU + penalty',10.23,19.83),('Two water stores*',12.90,28.37)]
+for j,(name,a,b) in enumerate(daily):
+ y=660+j*45;c=[slate,ocean,blue,slate,slate][j]
+ t(62,y,name,27,'bold' if j==1 else 'reg')
+ for x,v in [(419,a),(1060,b)]:
+  bar(x,y,17.7*v,c);t(x+17.7*v+14,y,f'{v:.2f}',26,'bold',c if j==1 else ink)
+for x in [419,1060]:line(x,628,x,849,grid,2)
+txt(62,887,'*Follow-ups reused the test years. The two-store model balanced water within each 14-day window.')
+t(62,930,'Neither water budget reduced event error. Runoff exceeded the estimated supply on 23% of test days.',27,'bold',teal)
+section(1010,'02','Which models caught a rising river six hours ahead?','19 gauges  /  4 river systems  /  2025–2026')
+txt(62,1056,'105,379 forecasts from historical records. A start is the first hour at or above the archived level after 24 hours below it.')
+txt(62,1092,'A hit requires predicting that crossing for the exact hour. These hourly models used no water budget.')
+scores={(r['model'],r['level']):r for r in csv.DictReader(open(ROOT.parent/'expand/metrics.csv')) if r['site']=='ALL' and r['lead']=='6'}
+for x,s in [(62,'Model'),(328,'Height error (cm)'),(675,'Danger hits / 47'),(1045,'Warning hits / 92'),(1450,'False danger hours')]:label(x,1157,s)
+for i,(k,name) in enumerate(zip(['last','ridge5','tree','gru5','lstm5','ct5'],['Repeat level','Ridge regression','XGBoost','GRU','LSTM','State-space'])):
+ r=scores[k,'danger'];w=scores[k,'warning'];y=1214+48*i
+ c={'ridge5':ocean,'lstm5':orange}.get(k,slate)
+ if i in (1,4):box(52,y-33,1698,y+12,pale if i==1 else (1,.95,.91))
+ t(62,y,name,26,'bold' if i in (1,4) else 'reg')
+ for x,num,fac in [(328,format(float(r['mae_cm']),'.2f'),32),(675,r['caught24'],14),(1045,w['caught24'],9)]:
+  width=float(num)*fac
+  if width:bar(x,y,width,c)
+  t(x+width+13,y,num,26,'bold')
+ t(1640,y,r['false_hours'],26,'bold',ink,1)
+txt(62,1503,'Error is the mean absolute difference in height. False hours count high forecasts when the river stayed below danger.')
+line(62,1532,1688,1532)
+t(62,1581,'One crossing at Ballia',32,'title')
+txt(62,1620,'15 July 2025  /  Forecast issued at 06:00 for noon')
+# Ballia observations from the hourly archive. Exported by the release check.
+v=[float(row['height_m']) for row in csv.DictReader((ROOT/'ballia.csv').open())]
+r=next(r for r in csv.DictReader(open(ROOT.parent/'expand/crossings.csv')) if r['target']=='Ballia' and r['time']=='2025-07-15T12' and r['lead']=='6' and r['level']=='danger')
+def Y(m):return 1780-(float(m)-57.34)*395
+def X(i):return 80+i*40
+for i in range(12):line(X(i),Y(v[i]),X(i+1),Y(v[i+1]),ink,5)
+p.draw_line((80,Y(r['threshold'])),(598,Y(r['threshold'])),color=rust,dashes='[8 6] 0',width=2)
+for i in [0,6,12]:
+ dot(X(i),Y(v[i]),ink);t(X(i),1816,['00:00','06:00','12:00'][i//6],22,'bold',grey,.5)
+for i,(lab,key,c) in enumerate([('Ridge','ridge5',ocean),('Observed','measured',ink),('Danger','threshold',rust),('LSTM','lstm5',orange)]):
+ y=1660+i*41
+ if key in ['ridge5','lstm5']:dot(585,Y(r[key]),c,6)
+ t(632,y,lab,24,'bold',c);t(944,y,f"{float(r[key]):.3f} m",24,'bold',c,1)
+line(981,1555,981,1810)
+t(1021,1581,'Did upstream data help?',32,'title')
+txt(1021,1620,'GRU danger hits  /  47 starts')
+for i,(k,lab) in enumerate([('gru2','Local height'),('gru3','+ local rain'),('gru5','+ upstream height')]):
+ y=1675+i*47;n=int(scores[k,'danger']['caught24']);t(1021,y,lab,25);bar(1255,y,n*25,slate if i!=2 else ocean);t(1268+n*25,y,str(n),26,'bold')
+txt(1021,1815,'False hours rose from 80 to 89 with upstream data.')
+box(0,1841,1750,2050,ink)
+t(62,1895,'The ranking changed with the threshold',37,'title',white)
+t(62,1941,'Ridge caught more danger starts (18 vs 11). LSTM caught more warning starts (29 vs 22).',26,'bold',white)
+t(62,1982,'The 47 danger starts formed 18 groups by river and gaps of up to 72 hours. Live testing is still needed.',24,'reg',white)
+t(62,2023,'CAMELS-IND v2.2   /   CWC via diagram-chasing/cwc-flood-forecasts   /   Archive levels not independently verified',22,'reg',white)
+t(1460,1910,'Explore all',23,'bold',white,1)
+t(1460,1940,'19 gauges',23,'bold',white,1)
+draw_qr(p,APP,side=179,x=1504,y=1856)
 doc.subset_fonts()
 out=pdf.open();q=out.new_page(width=2520,height=2952);q.show_pdf_page(q.rect,doc,0)
-q.insert_link({'kind':pdf.LINK_URI,'uri':APP,'from':pdf.Rect(1494,1805,1689,2020)*pdf.Matrix(1.44,1.44)})
+q.insert_link({'kind':pdf.LINK_URI,'uri':APP,'from':pdf.Rect(1504,1856,1683,2035)*pdf.Matrix(1.44,1.44)})
 out.set_metadata({'title':'CAMP 2027 | Monsoon runoff forecasts | P1-10','author':'Yashraj Abhay Gaikwad'})
 out.save(ROOT/'CAMP-2027-Poster-35x41-PRINT.pdf',garbage=4,deflate=True)
