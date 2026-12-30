@@ -28,6 +28,7 @@ function choose(i){
  $('period').textContent=start+' – '+end+' · '+r.length+' days'
  $('score').innerHTML='<table><tr><th>Forecast</th><th>MAE¹</th><th>Above proxy</th></tr>'+[2,3,4].map(k=>'<tr><td>'+names[k-1]+'</td><td>'+mae(r,k).toFixed(2)+'</td><td>'+r.filter(a=>a[5]!=null&&a[k]>a[5]).length+' / '+r.filter(a=>a[5]!=null).length+'</td></tr>').join('')+'</table>'
  $('finding').textContent='The penalty '+(d<0?'lowered':'raised')+' event MAE by '+Math.abs(d).toFixed(2)+' mm/day. Observed runoff peaked at '+r[peak][1].toFixed(2)+' mm/day on '+fmt(r[peak][0])+'.'
+ if(id==='15008_2018-08-06') $('finding').textContent+=' Three recorded zeros account for 74% of this drop in error. Their reliability is uncertain.'
  $('note').textContent='¹ Mean absolute error in mm/day. Above proxy counts days exceeding estimated water availability among comparable days. '+(r.some(a=>!a[1])?'Open circles mark archived zeros, which may be gauge dropouts.':'')
  day.max=r.length-1;day.value=peak
  if(url)URL.revokeObjectURL(url)

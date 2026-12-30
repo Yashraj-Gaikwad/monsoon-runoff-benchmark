@@ -46,6 +46,16 @@ The secondary controls use one thread per fit. Compare each positive-training ro
 
 The exploratory linear regression reused the test years. Its event MAE was 9.90 mm/day versus 10.03 for the original GRU. Its observed-peak-day MAE was 16.99 versus 18.29 mm/day for persistence. It detected 4 of 35 high days, missed 31 and produced 24 false highs. It caught 1 of 18 first crossings. These results do not establish a reliable warning system.
 
+## Reading the poster
+
+The 18 complete events cover 148 days, including 34 of the 35 high days across all 1,913 test gauge-days. The extra high day at Ayilam on 6 September 2017 fell outside the complete windows. Persistence repeats yesterday’s flow, so it cannot catch the first high day.
+
+At Bantwal in August 2018, three recorded zeros account for 74% of the apparent improvement. Their reliability is uncertain. Across all events, excluding 22 days with zero flow on that day or the day before left 126 days. Mean absolute error rose from 7.58 to 8.26 mm/day with the penalty. This extra check may remove genuine low flows and some high days. It does not replace the full results.
+
+On 75 test days the estimated water supply was zero, yet measured flow was positive on 72 of them. This shows why the estimate needs independent checks.
+
+Run `python runoff-benchmark/check_poster.py` to verify the counts and sensitivity results.
+
 ## Run locally
 
 Run `python -m http.server 8000 --directory docs` from the root. To rebuild, run `python prepare.py` in monsoon-replay and copy dist contents into docs. GitHub Pages serves docs. [Poster build](poster/README.md). [Data source and event definitions](runoff-benchmark/README.md).

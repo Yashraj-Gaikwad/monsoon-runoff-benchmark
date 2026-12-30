@@ -22,150 +22,135 @@ def draw_qr(page, url, side=117, x=1474, y=2209):
     page.insert_link({"kind": pdf.LINK_URI, "from": pdf.Rect(1090, y, x+side, y+side), "uri": url})
 
 
-APP='https://yashraj-gaikwad.github.io/monsoon-runoff-benchmark/'
-import pymupdf as pdf, csv, json
-from statistics import mean
+from pathlib import Path
+import pymupdf as pdf, json, csv
 from collections import defaultdict
-from datetime import date
+from statistics import mean
 
-doc=pdf.open()
-
-p=doc.new_page(width=1683.78,height=2383.937)
+APP='https://yashraj-gaikwad.github.io/monsoon-runoff-benchmark/'
+doc=pdf.open();p=doc.new_page(width=1750,height=2050)
 fonts={}
-for key,file in zip(['reg','bold','serif','title'],['calibri.ttf','calibrib.ttf','cambria.ttc','cambriab.ttf']):
-    path='C:/Windows/Fonts/'+file
-    fonts[key]=pdf.Font(fontfile=path)
-    p.insert_font(fontname=key,fontfile=path)
-ink=(.075,.11,.15)
-blue=(.055,.29,.53)
-rust=(.73,.25,.07)
-grey=(.28,.33,.38)
-grid=(.80,.83,.86)
-def t(x,y,s,n=29,f='reg',c=ink,a=0):
-    w=fonts[f].text_length(s,fontsize=n)
-    x-=a*w
-    assert x>=40 and x+w<1645,(s,x+w)
-    p.insert_text((x,y),s,fontsize=n,fontname=f,color=c)
-def line(x,y,u,v,c=grid,w=1.4):
-    p.draw_line((x,y),(u,v),color=c,width=w)
-def para(x,y,width,s,n=28):
-    row=''
-    for word in s.split():
-        test=(row+' '+word).strip()
-        if fonts['reg'].text_length(test,fontsize=n)>width:
-            t(x,y,row,n)
-            y+=n*1.22
-            row=word
-        else: row=test
-    t(x,y,row,n)
-    print(row,y)
-def head(x,y,s): t(x,y,s,39,'title',blue)
-data=json.loads((RESULTS/'results.json').read_text())
-rows=list(csv.DictReader((RESULTS/'held-out-predictions.csv').open()))
-events=defaultdict(list)
-for r in rows:
-    if r['event_id']: events[r['event_id']].append(r)
-def flow(r,k): return float(r[k+'_mm_day'])
-def delta(rs):
-    return mean(abs(flow(r,'penalty')-flow(r,'observed'))-abs(flow(r,'gru')-flow(r,'observed')) for r in rs)
-print(len(rows),sum(map(len,events.values())),sum(delta(rs)<0 for rs in events.values()))
-# Insert only the logo image streams. Never embed an old page.
-for ref,rect in [(3,(1355.78,50,1505.78,150)),(4,(1517.78,58,1585.78,134.5))]:
-    p.insert_image(pdf.Rect(rect),filename=str(ROOT/f'logo-{ref}.png'))
+for key,file in [('reg','calibri.ttf'),('bold','calibrib.ttf'),('title','cambriab.ttf')]:
+ path='C:/Windows/Fonts/'+file
+ fonts[key]=pdf.Font(fontfile=path);p.insert_font(fontname=key,fontfile=path)
+ink=(.04,.15,.23);blue=(.02,.27,.56);rust=(.71,.23,.04);teal=(0,.36,.36);grey=(.22,.31,.37);grid=(.75,.82,.84);white=(1,1,1);pale=(.91,.96,.95)
+def t(x,y,s,n=26,f='reg',c=ink,a=0):
+ w=fonts[f].text_length(s,fontsize=n);x-=a*w
+ assert x>=32 and x+w<=1718,(s,x,x+w)
+ p.insert_text((x,y),s,fontsize=n,fontname=f,color=c)
+def line(x,y,u,v,c=grid,w=1.4):p.draw_line((x,y),(u,v),color=c,width=w)
+def box(x,y,u,v,c):p.draw_rect((x,y,u,v),color=None,fill=c)
+def head(x,y,s):t(x,y,s,35,'title',teal)
+def para(x,y,width,s,n=26):
+ row=''
+ for word in s.split():
+  if fonts['reg'].text_length((row+' '+word).strip(),fontsize=n)>width:
+   t(x,y,row,n);row='';y+=n*1.19
+  row=(row+' '+word).strip()
+ t(x,y,row,n);print(round(y),row)
 diag=json.loads((RESULTS/'diagnostics.json').read_text())
-ex=diag['experiments']
-t(74,68,'CAMP 2027     /     IIT Kharagpur     /     3–5 January 2027',28,'bold',blue)
-t(74,110,'Abstract 2.4.6     •     Poster P1-10',26,'reg',grey)
-for i,s in enumerate(['Catchment Runoff Modeling Using State-Space','Networks with Mass Conservation Constraints','for Monsoon Flood Early Warning']):
-    t(70,206+i*74,s,67,'title')
-t(74,408,'A daily GRU pilot with a soft water-availability penalty',37,'bold',blue)
-t(74,458,'Yashraj Abhay Gaikwad',31,'bold')
-t(408,458,'School of Computing, Illinois Institute of Technology',26)
-t(1610,458,'ygaikwad@hawk.illinoistech.edu',24,'reg',blue,1)
-line(74,490,1610,490,blue,3)
-t(74,547,'Fewer proxy exceedances did not translate into better high-flow forecasts',42,'title',blue)
-para(74,589,1518,'The penalty reduced forecasts above estimated water availability from 24.2% to 21.5%. Observed runoff also exceeded this proxy on 438 of 1,913 days (22.9%). Event error rose from 10.03 to 10.23 mm/day. All three original models missed the first high day in every event (0/18 detected).',27)
-t(74,692,'14 days of rain, runoff and estimated storage   →   gated recurrent unit (GRU)   →   next-day runoff depth',28,'bold',ink)
-t(74,730,'The abstract described hourly warnings. This daily study does not establish exact conservation, improved peaks or operational warning skill.',23,'reg',grey)
-line(74,755,1610,755)
-head(74,807,'Runoff at Bantwal, August 2018')
-head(977,807,'Change in MAE by event')
-t(74,852,'Nethravathi River  ·  Daily runoff (mm/day)',26,'reg',grey)
-t(977,852,'Penalized GRU minus GRU (mm/day)',26,'reg',grey)
+data=json.loads((RESULTS/'results.json').read_text())
+events=defaultdict(list)
+for r in csv.DictReader((RESULTS/'held-out-predictions.csv').open()):
+ if r['event_id']:events[r['event_id']].append(r)
+def flow(r,k):return float(r[k+'_mm_day'])
+def delta(rs):return mean(abs(flow(r,'penalty')-flow(r,'observed'))-abs(flow(r,'gru')-flow(r,'observed')) for r in rs)
+assert len(events)==18 and sum(delta(v)<0 for v in events.values())==8
+t(62,66,'CAMP 2027    /    IIT Kharagpur    /    3–5 January 2027',28,'bold',teal)
+t(62,108,'Abstract 2.4.6     •     Poster P1-10',29,'bold')
+for ref,rect in [(3,(1364,21,1550,145)),(4,(1572,24,1675,140))]:
+ p.insert_image(rect,filename=str(ROOT/f'logo-{ref}.png'))
+box(0,155,1750,359,ink)
+for i,s in enumerate(['Catchment Runoff Modeling Using State-Space Networks','with Mass Conservation Constraints for Monsoon Flood Early Warning']):
+ t(875,233+76*i,s,49,'title',white,.5)
+box(0,359,1750,365,teal)
+t(62,414,'Yashraj Abhay Gaikwad',34,'bold')
+t(449,414,'School of Computing, Illinois Institute of Technology',27)
+t(1688,414,'ygaikwad@hawk.illinoistech.edu',25,'reg',teal,1)
+box(0,436,1750,490,pale)
+t(875,472,'Daily runoff forecasts with a soft penalty   •   I did not test hourly forecasts or official CWC flood warnings.',29,'bold',teal,.5)
+head(62,536,'Research question')
+para(62,578,638,'Can an estimate of available water help a neural network predict tomorrow’s runoff more accurately?',26)
+head(736,536,'How I tested it')
+for x,h,b in [(736,'14 days of data','Rain, runoff, storage'),(1076,'Neural network','With or without a penalty'),(1431,'Next day','Predict runoff')]:
+ w=287 if x==736 else 305 if x==1076 else 257
+ box(x,550,x+w,635,pale);t(x+w/2,584,h,27,'bold',teal,.5);t(x+w/2,618,b,23,'reg',ink,.5)
+for x in [1049,1406]:t(x,603,'→',32,'bold',teal,.5)
+t(62,674,'I trained a gated recurrent unit (GRU) on five west-flowing Indian catchments and averaged three runs. The penalty discouraged forecasts',25)
+t(62,705,'above estimated storage plus next-day rain. I used that rain only to train and check the model. Forecasts used past data alone.',25)
+box(0,724,1750,892,ink)
+t(875,771,'The penalty reduced forecasts above the estimate, but average error did not improve.',37,'title',white,.5)
+for x,h,val in [(301,'Forecasts above the estimate','24.2% → 21.5%'),(875,'Average error on event days','10.03 → 10.23 mm/day'),(1449,'Events with lower error','8 of 18')]:
+ t(x,819,h,25,'reg',white,.5);t(x,870,val,41,'bold',white,.5)
+for x in [568,1182]:line(x,800,x,871,(.28,.48,.54))
+head(62,950,'Runoff at Bantwal, August 2018')
+head(966,950,'Where did the penalty help?')
+t(62,992,'Nethravathi River   /   Daily runoff (mm/day)',25,'reg',grey)
+t(966,992,'Change in mean absolute error (mm/day)',25,'reg',grey)
 rs=events[FLOOD_EVENT]
-X=lambda i:142+i*54
-Y=lambda v:1320-v*3.8
+X=lambda i:132+i*54
+Y=lambda v:1340-v*2.58
 for v in range(0,101,20):
-    line(142,Y(v),898,Y(v))
-    t(125,Y(v)+8,str(v),24,'reg',grey,1)
-for i in range(0,15,2): t(X(i),1356,str(i+6),24,'reg',grey,.5)
-t(520,1395,'Day of August',25,'reg',grey,.5)
-ht=Y(float(rs[0]['threshold_mm_day']))
-p.draw_line((142,ht),(898,ht),color=(.44,.22,.54),width=2,dashes='[8 6] 0')
-t(898,852,'P95 = 63.38',23,'bold',(.44,.22,.54),1)
-for k,name,c,lx in [('persistence','Persistence',grey,290),('gru','GRU',rust,514),('penalty','GRU + penalty',blue,651),('observed','Observed',ink,78)]:
-    dash='[12 7] 0' if k=='gru' else ('[3 6] 0' if k=='persistence' else None)
-    p.draw_line((lx,896),(lx+54,896),color=c,width=4,dashes=dash)
-    t(lx+65,904,name,25)
-    pts=[(X(i),Y(flow(r,k))) for i,r in enumerate(rs)]
-    if k=='observed':
-        for i,(x,y) in enumerate(pts):
-            if i and y<1320 and pts[i-1][1]<1320: line(*pts[i-1],x,y,c,3)
-            p.draw_circle((x,y),5,color=c,fill=c if y<1320 else (1,1,1),width=2)
-    else: p.draw_polyline(pts,color=c,width=4,dashes=dash)
-def dx(v): return 1324+78*v
+ line(132,Y(v),888,Y(v));t(115,Y(v)+7,str(v),23,'reg',grey,1)
+for i in range(0,15,2):t(X(i),1375,str(i+6),23,'reg',grey,.5)
+t(510,1410,'Day of August',23,'reg',grey,.5)
+ht=Y(flow(rs[0],'threshold'))
+p.draw_line((132,ht),(888,ht),color=(.44,.22,.54),width=2,dashes='[8 6] 0')
+t(888,992,'High flow ≥ 63.38',23,'bold',(.44,.22,.54),1)
+for k,name,c,lx in [('persistence','Persistence',grey,274),('gru','GRU',rust,504),('penalty','GRU + penalty',blue,645),('observed','Observed',ink,65)]:
+ dash='[12 7] 0' if k=='gru' else ('[3 6] 0' if k=='persistence' else None)
+ p.draw_line((lx,1034),(lx+54,1034),color=c,width=4,dashes=dash)
+ t(lx+65,1042,name,24)
+ pts=[(X(i),Y(flow(r,k))) for i,r in enumerate(rs)]
+ if k=='observed':
+  for i,(x,y) in enumerate(pts):
+   if i and y<1340 and pts[i-1][1]<1340:line(*pts[i-1],x,y,c,3)
+   p.draw_circle((x,y),5,color=c,fill=c if y<1340 else white,width=2)
+ else:p.draw_polyline(pts,color=c,width=4,dashes=dash)
+def dx(v):return 1372+86*v
+for i in (1,3):box(954,1048+58*i,1688,1106+58*i,(.93,.96,.97))
 for v in [-2,-1,0,1,2,3]:
-    line(dx(v),909,dx(v),1320,grey if not v else grid,2 if not v else 1)
-    t(dx(v),1356,str(v),24,'reg',grey,.5)
-t(1168,895,'Lower error',23,'bold',blue)
-t(1598,895,'Higher error',23,'bold',rust,1)
+ line(dx(v),1050,dx(v),1340,ink if not v else grid,3 if not v else 1)
+ t(dx(v),1375,str(v),23,'reg',grey,.5)
+t(1200,1038,'Lower error',23,'bold',blue)
+t(1675,1038,'Higher error',23,'bold',rust,1)
 for i,g in enumerate(data['gauges']):
-    vals=[delta(v) for k,v in events.items() if k.startswith(g['id'])]
-    y=945+83*i
-    t(977,y+8,g['name'],23,'bold')
-    line(1168,y,1600,y)
-    for j,v in enumerate(vals):
-        yy=y+(j-(len(vals)-1)/2)*15
-        color=blue if v<0 else rust
-        line(dx(0),yy,dx(v),yy,color,2)
-        p.draw_circle((dx(v),yy),6,color=color,fill=color)
-t(1215,1239,'Aug 2018',20,'bold',blue,.5)
-t(1580,1192,'Jul 2018',20,'bold',rust,1)
-t(1384,1395,'Each point represents one event',24,'reg',grey,.5)
-para(74,1446,850,'Fig. 1   This documented flood case showed the largest reduction in error. Open circles mark archived zeros, possibly gauge dropouts. The dashed purple line marks the local high-flow threshold.',24)
-para(977,1446,630,'Fig. 2   Error fell in 8 of 18 events. Both extremes occurred at Bantwal. Each dot compares mean absolute error (MAE) over one event.',24)
-line(74,1540,1610,1540)
-head(74,1590,'Forecast comparison')
-t(1610,1587,'Test monsoons 2015–2018    /    148 event days    /    35 high days',24,'reg',grey,1)
-xs=[74,400,590,810,998,1135,1270,1410,1608]
-for x,h,u in zip(xs,['Forecast','All MAE','Event MAE','Peak-day MAE','Timing MAE','Hits','False','Missed','Above proxy'],['','mm/day','mm/day','mm/day','days','days','highs','highs','% of days']):
-    t(x,1636,h,24,'bold',ink,int(x!=74));t(x,1662,u,21,'reg',grey,int(x!=74))
-line(74,1674,1610,1674,ink)
-for i,(name,m) in enumerate(zip(['Persistence','GRU','GRU + penalty','Linear*'],[*diag['original'].values(),diag['sensitivity']['linear']])):
-    y=1704+36*i
-    t(74,y,name,26)
-    vals=[f"{m[k]:.2f}" for k in ['all_mae','event_mae','peak_day_mae','timing_mae']]+[str(m[k]) for k in ['hits','false','miss']]+[f"{m['above_pct']:.1f}"]
-    for x,v in zip(xs[1:],vals):t(x,y,v,26,'bold',ink,1)
-line(74,1821,1610,1821,ink)
-t(74,1851,'*Exploratory follow-up. Peak-day error uses the observed peak date. In 11 positive-flow windows, event MAE rose from 6.29 to 6.54 with the penalty.',21,'reg',grey)
-head(74,1890,'Study design')
-head(861,1890,'Exploratory follow-ups')
-para(74,1932,742,'Five west-flowing CAMELS-IND gauges. Training 1980–2009, validation 2010–2014. GRUs average three seeds. Persistence repeats the last flow. Highs reach the training monsoon 95th percentile. We grouped highs up to seven days apart and added three days per side. Of 25 windows, 18 were complete.',24)
-t(74,2099,'Loss = fit loss + λ × Smooth L1(positive scaled excess)',24,'bold',blue)
-t(74,2130,'Proxy = fast + slow storage + next-day rain (training and checks only).',22,'reg',grey)
-def em(k): return format(ex[k]['event_mae'],'.2f')
-para(861,1932,743,f"We reused the test years. Masking storage changed event MAE from {em('stores_0')} to {em('masked_0')} mm/day at λ = 0 and from {em('stores_1')} to {em('masked_1')} at λ = 1. Of seven weights, validation selected λ = {diag['selected'][7:]} with storage inputs.",23)
-para(861,2067,742,'At λ = 1 versus 0, MAE changed by +0.20 mm/day. The exploratory 95% paired event bootstrap interval spans −0.25 to +0.70. Events may be dependent.',23)
-line(74,2161,1610,2161,blue,2)
-t(74,2208,'What the comparison supports',32,'title',blue)
-para(74,2240,1045,'Linear regression had lower event MAE than the original GRU and lower peak-day MAE than persistence. It caught 4/35 high days and 1/18 onsets, with 24 false highs. The proxy needs independent validation.',23)
-
-t(74,2334,'CAMELS-IND v2.2  ·  doi:10.5281/zenodo.14999580       Hoedt et al. (2021), ICML 139       Frame et al. (2022), HESS 26, 3377',21,'reg',grey)
-t(1392,2245,'Explore all 18 events',24,'bold',blue,1)
-t(1392,2280,'Forecasts and data',21,'reg',grey,1)
-draw_qr(p,APP,side=204,x=1406,y=2158)
-p.insert_link(dict(kind=pdf.LINK_URI,uri=data['data'],**{'from':pdf.Rect(74,2300,496,2345)}))
-doc.set_metadata({'author':'Yashraj Abhay Gaikwad','title':'CAMP 2027 | Catchment runoff modeling for monsoon flood early warning'})
+ vals=[delta(v) for k,v in events.items() if k.startswith(g['id'])]
+ y=1077+58*i
+ t(966,y+7,g['name'],23,'bold');line(1200,y,1675,y)
+ for j,v in enumerate(vals):
+  yy=y+(j-(len(vals)-1)/2)*12;color=blue if v<0 else rust
+  line(dx(0),yy,dx(v),yy,color,2);p.draw_circle((dx(v),yy),5,color=color,fill=color)
+t(1437,1410,'Each dot represents one event',23,'reg',grey,.5)
+t(1266,1256,'Aug −1.38',20,'bold',blue,.5)
+t(1658,1244,'Jul +3.35',20,'bold',rust,1)
+para(62,1447,842,'Three recorded zeros (open circles) account for 74% of the drop in error. Their reliability is uncertain.',23)
+para(966,1447,725,'Left of zero means lower error with the penalty. Bantwal had the largest drop in August and the largest rise in July.',23)
+line(62,1505,1688,1505)
+head(62,1551,'How well did the forecasts detect high flows?')
+t(1688,1549,'2015–2018 monsoons   /   148 event days',24,'reg',grey,1)
+xs=[62,665,914,1180,1395,1688]
+for x,h in zip(xs,['Forecast','Event error','Peak-day error','High days hit / 35','False highs','First days hit / 18']):t(x,1593,h,26,'bold',ink,int(x!=62))
+line(62,1605,1688,1605,ink)
+for i,(name,m) in enumerate(zip(['Persistence (repeat yesterday)','GRU','GRU with penalty','Linear regression*'],[*diag['original'].values(),diag['sensitivity']['linear']])):
+ y=1638+37*i
+ if i==2:box(54,y-28,1696,y+8,pale)
+ t(62,y,name,26)
+ for x,v in zip(xs[1:],[f"{m['event_mae']:.2f}",f"{m['peak_day_mae']:.2f}",m['hits'],m['false'],m['first']]):t(x,y,str(v),27,'bold',ink,1)
+line(62,1761,1688,1761,ink)
+t(62,1792,'Mean absolute error (mm/day) covers 148 event days or 18 observed peak dates. Of 35 high days across 1,913 test gauge-days, 34 fell in these events.',22)
+t(62,1820,'Persistence repeats yesterday’s flow, so it cannot catch the first high day.   *Linear regression was a follow-up using the same test years.',22)
+head(62,1864,'What the results mean')
+para(62,1898,688,'Measured runoff exceeded the estimate on 22.9% of days. Both GRUs missed all 18 starts. Excluding 22 days with zero flow that day or the day before, error still rose with the penalty (7.58 to 8.26 mm/day).',23)
+head(786,1864,'What changed from the abstract?')
+para(786,1898,670,'The abstract reported better peaks and no false surges. This daily test supports neither claim. A soft penalty cannot guarantee exact water balance. I used local flow cutoffs instead of flood levels.',23)
+draw_qr(p,APP,side=195,x=1494,y=1805)
+t(1591,2017,'Explore 18 events',21,'bold',teal,.5)
+t(62,1989,'Training 1980–2009   /   Validation 2010–2014   /   Test 2015–2018   •   The zero-flow check reused test data and may exclude real low flows.',21,'reg',grey)
+t(62,2020,'CAMELS-IND v2.2   •   High flow ≥ local training monsoon 95th percentile   •   Error change +0.20 mm/day (95% bootstrap interval −0.25 to +0.70)',20,'reg',grey)
 doc.subset_fonts()
-doc.save(ROOT/'CAMP 2027 Poster - Final.pdf',garbage=4,deflate=True)
-p.get_pixmap(matrix=pdf.Matrix(.5,.5)).save(ROOT/'CAMP-preview.png')
+out=pdf.open();q=out.new_page(width=2520,height=2952);q.show_pdf_page(q.rect,doc,0)
+q.insert_link({'kind':pdf.LINK_URI,'uri':APP,'from':pdf.Rect(1494,1805,1689,2020)*pdf.Matrix(1.44,1.44)})
+out.set_metadata({'title':'CAMP 2027 | Monsoon runoff forecasts | P1-10','author':'Yashraj Abhay Gaikwad'})
+out.save(ROOT/'CAMP-2027-Poster-35x41-PRINT.pdf',garbage=4,deflate=True)
+
