@@ -4,7 +4,7 @@ Yashraj Abhay Gaikwad · School of Computing, Illinois Institute of Technology �
 
 [Interactive explorer](https://yashraj-gaikwad.github.io/monsoon-runoff-benchmark/) · [Sites mirror](https://camp-2027-monsoon-hydrograph-246.peppyhamster32.chatgpt.site) · [Poster](docs/poster.pdf) · [Code and protocol](EXPERIMENT_PROTOCOL.md) · [Data checks](DATA_QUALITY.md)
 
-The completed study is a daily GRU pilot. The accepted abstract described an hourly CWC warning system and claimed better peaks and elimination of false surges. The completed evidence does not support those claims. No official flood stages or live warnings were evaluated.
+Can a neural network predict when high river flows will start during the monsoon? I compared two daily forecasts across five catchments. Adding a soft water-budget penalty reduced forecasts above the estimate, but average event error did not improve. Both GRUs missed all 18 first high days. These local high-flow thresholds measure research performance and do not establish operational flood-warning skill.
 
 ## Original comparison
 

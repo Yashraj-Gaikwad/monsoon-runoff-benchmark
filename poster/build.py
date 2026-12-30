@@ -27,6 +27,11 @@ import pymupdf as pdf, json, csv
 from collections import defaultdict
 from statistics import mean
 
+from pathlib import Path
+import pymupdf as pdf, json, csv
+from collections import defaultdict
+from statistics import mean
+
 APP='https://yashraj-gaikwad.github.io/monsoon-runoff-benchmark/'
 doc=pdf.open();p=doc.new_page(width=1750,height=2050)
 fonts={}
@@ -68,19 +73,19 @@ t(62,414,'Yashraj Abhay Gaikwad',34,'bold')
 t(449,414,'School of Computing, Illinois Institute of Technology',27)
 t(1688,414,'ygaikwad@hawk.illinoistech.edu',25,'reg',teal,1)
 box(0,436,1750,490,pale)
-t(875,472,'Daily runoff forecasts with a soft penalty   •   I did not test hourly forecasts or official CWC flood warnings.',29,'bold',teal,.5)
-head(62,536,'Research question')
-para(62,578,638,'Can an estimate of available water help a neural network predict tomorrow’s runoff more accurately?',26)
+t(875,472,'Can a neural network predict when high river flows will start during the monsoon?',32,'bold',teal,.5)
+head(62,536,'The idea behind the forecast')
+para(62,578,638,'Rain and water stored in the catchment feed the river. Could we improve tomorrow’s forecast by teaching the model to respect that water budget?',25)
 head(736,536,'How I tested it')
 for x,h,b in [(736,'14 days of data','Rain, runoff, storage'),(1076,'Neural network','With or without a penalty'),(1431,'Next day','Predict runoff')]:
  w=287 if x==736 else 305 if x==1076 else 257
  box(x,550,x+w,635,pale);t(x+w/2,584,h,27,'bold',teal,.5);t(x+w/2,618,b,23,'reg',ink,.5)
 for x in [1049,1406]:t(x,603,'→',32,'bold',teal,.5)
-t(62,674,'I trained a gated recurrent unit (GRU) on five west-flowing Indian catchments and averaged three runs. The penalty discouraged forecasts',25)
-t(62,705,'above estimated storage plus next-day rain. I used that rain only to train and check the model. Forecasts used past data alone.',25)
+t(62,674,'A gated recurrent unit (GRU) remembers recent rain and runoff. I trained it on five Indian catchments, with and without a soft penalty.',25)
+t(62,705,'The penalty added a cost for predicting more runoff than stored water plus rain. Next-day rain was used only for training and checks.',25)
 box(0,724,1750,892,ink)
-t(875,771,'The penalty reduced forecasts above the estimate, but average error did not improve.',37,'title',white,.5)
-for x,h,val in [(301,'Forecasts above the estimate','24.2% → 21.5%'),(875,'Average error on event days','10.03 → 10.23 mm/day'),(1449,'Events with lower error','8 of 18')]:
+t(875,771,'The penalty reduced forecasts above the water estimate. Average error did not improve.',36,'title',white,.5)
+for x,h,val in [(301,'Forecasts above the water estimate','24.2% → 21.5%'),(875,'Average error on event days','10.03 → 10.23 mm/day'),(1449,'Events with lower error','8 of 18')]:
  t(x,819,h,25,'reg',white,.5);t(x,870,val,41,'bold',white,.5)
 for x in [568,1182]:line(x,800,x,871,(.28,.48,.54))
 head(62,950,'Runoff at Bantwal, August 2018')
@@ -140,17 +145,16 @@ for i,(name,m) in enumerate(zip(['Persistence (repeat yesterday)','GRU','GRU wit
 line(62,1761,1688,1761,ink)
 t(62,1792,'Mean absolute error (mm/day) covers 148 event days or 18 observed peak dates. Of 35 high days across 1,913 test gauge-days, 34 fell in these events.',22)
 t(62,1820,'Persistence repeats yesterday’s flow, so it cannot catch the first high day.   *Linear regression was a follow-up using the same test years.',22)
-head(62,1864,'What the results mean')
-para(62,1898,688,'Measured runoff exceeded the estimate on 22.9% of days. Both GRUs missed all 18 starts. Excluding 22 days with zero flow that day or the day before, error still rose with the penalty (7.58 to 8.26 mm/day).',23)
-head(786,1864,'What changed from the abstract?')
-para(786,1898,670,'The abstract reported better peaks and no false surges. This daily test supports neither claim. A soft penalty cannot guarantee exact water balance. I used local flow cutoffs instead of flood levels.',23)
+head(62,1864,'How reliable was the water budget?')
+para(62,1898,688,'Even measured runoff exceeded the estimate on 22.9% of days. Removing 22 days with zero flow that day or the day before still gave a higher error with the penalty (8.26 vs 7.58 mm/day).',23)
+head(786,1864,'Could this give an early warning?')
+para(786,1898,670,'Both GRUs missed the first high day in all 18 events. The penalty encouraged water balance without enforcing it. These daily forecasts need more testing before they can guide flood warnings.',23)
 draw_qr(p,APP,side=195,x=1494,y=1805)
 t(1591,2017,'Explore 18 events',21,'bold',teal,.5)
-t(62,1989,'Training 1980–2009   /   Validation 2010–2014   /   Test 2015–2018   •   The zero-flow check reused test data and may exclude real low flows.',21,'reg',grey)
-t(62,2020,'CAMELS-IND v2.2   •   High flow ≥ local training monsoon 95th percentile   •   Error change +0.20 mm/day (95% bootstrap interval −0.25 to +0.70)',20,'reg',grey)
+t(62,1989,'Training 1980–2009   /   Validation 2010–2014   /   Test 2015–2018   •   Three runs per GRU   •   The extra zero-flow check may exclude real low flows.',21,'reg',grey)
+t(62,2020,'CAMELS-IND v2.2   •   High flow: top 5% of past monsoon flows at each gauge   •   Error change +0.20 mm/day (95% bootstrap interval −0.25 to +0.70)',20,'reg',grey)
 doc.subset_fonts()
 out=pdf.open();q=out.new_page(width=2520,height=2952);q.show_pdf_page(q.rect,doc,0)
 q.insert_link({'kind':pdf.LINK_URI,'uri':APP,'from':pdf.Rect(1494,1805,1689,2020)*pdf.Matrix(1.44,1.44)})
 out.set_metadata({'title':'CAMP 2027 | Monsoon runoff forecasts | P1-10','author':'Yashraj Abhay Gaikwad'})
 out.save(ROOT/'CAMP-2027-Poster-35x41-PRINT.pdf',garbage=4,deflate=True)
-
