@@ -13,7 +13,7 @@ events.forEach(({g,start,end,d},i)=>{
  const b=document.createElement('button')
  b.className='row'
  b.innerHTML=g.name+'<time>'+start+'</time><span><i style="background:'+(d<0?colors[3]:colors[2])+';left:'+Math.min(50,50+d*14)+'%;width:'+Math.abs(d)*14+'%"></i></span><b>'+(d>0?'+':'')+d.toFixed(2)+'</b>'
- b.onclick=()=>{choose(i);document.querySelector('section').scrollIntoView();sel.focus({preventScroll:true})}
+ b.onclick=()=>{choose(i);sel.closest('section').scrollIntoView();sel.focus({preventScroll:true})}
  $('list').append(b)
 })
 $('keys').innerHTML=names.map((n,i)=>'<label style="--c:'+colors[i]+';color:'+colors[i]+'"><input type="checkbox" '+(i===4?'':'checked')+'>'+n+'</label>').join('')

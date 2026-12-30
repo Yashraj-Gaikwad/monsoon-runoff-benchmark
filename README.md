@@ -4,7 +4,17 @@ Yashraj Abhay Gaikwad · School of Computing, Illinois Institute of Technology �
 
 [Interactive explorer](https://yashraj-gaikwad.github.io/monsoon-runoff-benchmark/) · [Sites mirror](https://camp-2027-monsoon-hydrograph-246.peppyhamster32.chatgpt.site) · [Poster](docs/poster.pdf) · [Code and protocol](EXPERIMENT_PROTOCOL.md) · [Data checks](DATA_QUALITY.md)
 
-Can a neural network predict when high river flows will start during the monsoon? I compared two daily forecasts across five catchments. Adding a soft water-budget penalty reduced forecasts above the estimate, but average event error did not improve. Both GRUs missed all 18 first high days. These local high-flow thresholds measure research performance and do not establish operational flood-warning skill.
+## Three experiments
+
+[35 × 41 inch poster](docs/poster.pdf) · [Two-page report](camp_extension/CAMP-experiment-report.pdf) · [Recompute from saved predictions](camp_extension/README.txt)
+
+1. **Daily runoff.** On 148 event days at five Indian gauges, mean absolute error was 10.03 mm/day for a GRU, 10.23 with a soft water penalty and 12.90 for a separate two-store model. Its accounting closes inside each window. Initial storage is estimated and reset for each window.
+2. **Hourly river height.** A separate GRU used local and upstream river levels plus available local rainfall. At six hours, ridge regression was closest on average at Neamatighat (2.83 cm) and persistence at Bantwal (7.04 cm). This model does not enforce a water balance.
+3. **Danger levels.** At Neamatighat, the six-hour GRU caught 2 of 3 upward crossings of 85.54 m, with 16 false-high hours. The three runs caught 3, 0 and 3. Only two crossings were scorable one hour ahead and both were missed. These data do not establish operational warning skill.
+
+See [daily results](camp_extension/daily_results.csv) and [hourly scores](camp_extension/hourly_results.csv). Run `python camp_extension/score.py` with NumPy to regenerate the summary. Hourly models trained on available June–September data through August 2024, selected checkpoints in September 2024 and tested in 2025–26. Coverage and ranges were inspected when selecting locations. See [hourly.py](camp_extension/hourly.py) for exclusions. These are retrospective comparisons, not live alerts.
+
+**Attribution.** CWC station data via [diagram-chasing](https://github.com/diagram-chasing/cwc-flood-forecasts), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The hourly data and derivative database are available under ODbL 1.0, separate from the MIT code. [CWC thresholds](https://cwc.gov.in/sites/default/files/sopapril2025.pdf#page=12). [CAMELS-IND v2.2](https://doi.org/10.5281/zenodo.14999580). The downloadable release includes the filtered station data and daily model checkpoints.
 
 ## Original comparison
 

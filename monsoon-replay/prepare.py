@@ -19,3 +19,6 @@ for name in ['held-out-predictions.csv','results.json']: shutil.copyfile(R/name,
 shutil.copyfile(R/'diagnostics.json',D/'diagnostics.json')
 for name in ['fits.json','predictions.csv']:shutil.copyfile(R/'experiments'/name,D/name)
 shutil.copyfile(Path('poster.pdf'),D/'poster.pdf')
+
+# Extension files
+for f in ['daily_results.csv', 'hourly_results.csv', 'budget.csv', 'CAMP-experiment-report.pdf', 'Neamatighat_1h.csv', 'Neamatighat_6h.csv', 'Bantwal_1h.csv', 'Bantwal_6h.csv']:shutil.copyfile(f,D/f)

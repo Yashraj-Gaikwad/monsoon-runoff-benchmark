@@ -32,6 +32,16 @@ import pymupdf as pdf, json, csv
 from collections import defaultdict
 from statistics import mean
 
+from pathlib import Path
+import pymupdf as pdf, json, csv
+from collections import defaultdict
+from statistics import mean
+
+from pathlib import Path
+import pymupdf as pdf, json, csv
+from collections import defaultdict
+from statistics import mean
+
 APP='https://yashraj-gaikwad.github.io/monsoon-runoff-benchmark/'
 doc=pdf.open();p=doc.new_page(width=1750,height=2050)
 fonts={}
@@ -72,87 +82,63 @@ box(0,359,1750,365,teal)
 t(62,414,'Yashraj Abhay Gaikwad',34,'bold')
 t(449,414,'School of Computing, Illinois Institute of Technology',27)
 t(1688,414,'ygaikwad@hawk.illinoistech.edu',25,'reg',teal,1)
-box(0,436,1750,490,pale)
-t(875,472,'Can a neural network predict when high river flows will start during the monsoon?',32,'bold',teal,.5)
-head(62,536,'The idea behind the forecast')
-para(62,578,638,'Rain and water stored in the catchment feed the river. Could we improve tomorrow’s forecast by teaching the model to respect that water budget?',25)
-head(736,536,'How I tested it')
-for x,h,b in [(736,'14 days of data','Rain, runoff, storage'),(1076,'Neural network','With or without a penalty'),(1431,'Next day','Predict runoff')]:
- w=287 if x==736 else 305 if x==1076 else 257
- box(x,550,x+w,635,pale);t(x+w/2,584,h,27,'bold',teal,.5);t(x+w/2,618,b,23,'reg',ink,.5)
-for x in [1049,1406]:t(x,603,'→',32,'bold',teal,.5)
-t(62,674,'A gated recurrent unit (GRU) remembers recent rain and runoff. I trained it on five Indian catchments, with and without a soft penalty.',25)
-t(62,705,'The penalty added a cost for predicting more runoff than stored water plus rain. Next-day rain was used only for training and checks.',25)
-box(0,724,1750,892,ink)
-t(875,771,'The penalty reduced forecasts above the water estimate. Average error did not improve.',36,'title',white,.5)
-for x,h,val in [(301,'Forecasts above the water estimate','24.2% → 21.5%'),(875,'Average error on event days','10.03 → 10.23 mm/day'),(1449,'Events with lower error','8 of 18')]:
- t(x,819,h,25,'reg',white,.5);t(x,870,val,41,'bold',white,.5)
-for x in [568,1182]:line(x,800,x,871,(.28,.48,.54))
-head(62,950,'Runoff at Bantwal, August 2018')
-head(966,950,'Where did the penalty help?')
-t(62,992,'Nethravathi River   /   Daily runoff (mm/day)',25,'reg',grey)
-t(966,992,'Change in mean absolute error (mm/day)',25,'reg',grey)
-rs=events[FLOOD_EVENT]
-X=lambda i:132+i*54
-Y=lambda v:1340-v*2.58
-for v in range(0,101,20):
- line(132,Y(v),888,Y(v));t(115,Y(v)+7,str(v),23,'reg',grey,1)
-for i in range(0,15,2):t(X(i),1375,str(i+6),23,'reg',grey,.5)
-t(510,1410,'Day of August',23,'reg',grey,.5)
-ht=Y(flow(rs[0],'threshold'))
-p.draw_line((132,ht),(888,ht),color=(.44,.22,.54),width=2,dashes='[8 6] 0')
-t(888,992,'High flow ≥ 63.38',23,'bold',(.44,.22,.54),1)
-for k,name,c,lx in [('persistence','Persistence',grey,274),('gru','GRU',rust,504),('penalty','GRU + penalty',blue,645),('observed','Observed',ink,65)]:
- dash='[12 7] 0' if k=='gru' else ('[3 6] 0' if k=='persistence' else None)
- p.draw_line((lx,1034),(lx+54,1034),color=c,width=4,dashes=dash)
- t(lx+65,1042,name,24)
- pts=[(X(i),Y(flow(r,k))) for i,r in enumerate(rs)]
- if k=='observed':
-  for i,(x,y) in enumerate(pts):
-   if i and y<1340 and pts[i-1][1]<1340:line(*pts[i-1],x,y,c,3)
-   p.draw_circle((x,y),5,color=c,fill=c if y<1340 else white,width=2)
- else:p.draw_polyline(pts,color=c,width=4,dashes=dash)
-def dx(v):return 1372+86*v
-for i in (1,3):box(954,1048+58*i,1688,1106+58*i,(.93,.96,.97))
-for v in [-2,-1,0,1,2,3]:
- line(dx(v),1050,dx(v),1340,ink if not v else grid,3 if not v else 1)
- t(dx(v),1375,str(v),23,'reg',grey,.5)
-t(1200,1038,'Lower error',23,'bold',blue)
-t(1675,1038,'Higher error',23,'bold',rust,1)
-for i,g in enumerate(data['gauges']):
- vals=[delta(v) for k,v in events.items() if k.startswith(g['id'])]
- y=1077+58*i
- t(966,y+7,g['name'],23,'bold');line(1200,y,1675,y)
- for j,v in enumerate(vals):
-  yy=y+(j-(len(vals)-1)/2)*12;color=blue if v<0 else rust
-  line(dx(0),yy,dx(v),yy,color,2);p.draw_circle((dx(v),yy),5,color=color,fill=color)
-t(1437,1410,'Each dot represents one event',23,'reg',grey,.5)
-t(1266,1256,'Aug −1.38',20,'bold',blue,.5)
-t(1658,1244,'Jul +3.35',20,'bold',rust,1)
-para(62,1447,842,'Three recorded zeros (open circles) account for 74% of the drop in error. Their reliability is uncertain.',23)
-para(966,1447,725,'Left of zero means lower error with the penalty. Bantwal had the largest drop in August and the largest rise in July.',23)
-line(62,1505,1688,1505)
-head(62,1551,'How well did the forecasts detect high flows?')
-t(1688,1549,'2015–2018 monsoons   /   148 event days',24,'reg',grey,1)
-xs=[62,665,914,1180,1395,1688]
-for x,h in zip(xs,['Forecast','Event error','Peak-day error','High days hit / 35','False highs','First days hit / 18']):t(x,1593,h,26,'bold',ink,int(x!=62))
-line(62,1605,1688,1605,ink)
-for i,(name,m) in enumerate(zip(['Persistence (repeat yesterday)','GRU','GRU with penalty','Linear regression*'],[*diag['original'].values(),diag['sensitivity']['linear']])):
- y=1638+37*i
- if i==2:box(54,y-28,1696,y+8,pale)
- t(62,y,name,26)
- for x,v in zip(xs[1:],[f"{m['event_mae']:.2f}",f"{m['peak_day_mae']:.2f}",m['hits'],m['false'],m['first']]):t(x,y,str(v),27,'bold',ink,1)
-line(62,1761,1688,1761,ink)
-t(62,1792,'Mean absolute error (mm/day) covers 148 event days or 18 observed peak dates. Of 35 high days across 1,913 test gauge-days, 34 fell in these events.',22)
-t(62,1820,'Persistence repeats yesterday’s flow, so it cannot catch the first high day.   *Linear regression was a follow-up using the same test years.',22)
-head(62,1864,'How reliable was the water budget?')
-para(62,1898,688,'Even measured runoff exceeded the estimate on 22.9% of days. Removing 22 days with zero flow that day or the day before still gave a higher error with the penalty (8.26 vs 7.58 mm/day).',23)
-head(786,1864,'Could this give an early warning?')
-para(786,1898,670,'Both GRUs missed the first high day in all 18 events. The penalty encouraged water balance without enforcing it. These daily forecasts need more testing before they can guide flood warnings.',23)
-draw_qr(p,APP,side=195,x=1494,y=1805)
-t(1591,2017,'Explore 18 events',21,'bold',teal,.5)
-t(62,1989,'Training 1980–2009   /   Validation 2010–2014   /   Test 2015–2018   •   Three runs per GRU   •   The extra zero-flow check may exclude real low flows.',21,'reg',grey)
-t(62,2020,'CAMELS-IND v2.2   •   High flow: top 5% of past monsoon flows at each gauge   •   Error change +0.20 mm/day (95% bootstrap interval −0.25 to +0.70)',20,'reg',grey)
+box(0,436,1750,535,pale)
+t(875,478,'Can a water budget improve runoff forecasts? Can a model spot a rising river in time?',36,'title',teal,.5)
+t(875,515,'I tested daily runoff and hourly river height separately. The water budget applies only to the daily test.',26,'reg',ink,.5)
+E=RESULTS.parent.parent/'camp_extension'
+s=json.loads((E/'scores.json').read_text())
+def row(y,xx,ls,b=False,c=ink):
+ for j,(x,v) in enumerate(zip(xx,ls)):t(x,y,str(v),25,'bold' if b else 'reg',c,int(j!=0))
+def section(y,n,name):
+ box(62,y-34,111,y+10,teal);t(86,y,n,30,'bold',white,.5);head(130,y,name)
+section(600,'1','Daily runoff   /   Did water accounting improve the forecast?')
+t(1688,599,'Five Indian catchments   •   2015–2018',24,'bold',grey,1)
+para(62,652,630,'I used 14 days of rain and river data to predict the next day’s runoff. A gated recurrent unit (GRU) learns which past conditions to remember.',26)
+para(62,801,630,'I tried two ways to use a water budget. One penalised forecasts above estimated supply. A separate model split water between two stores and tracked how much left or stayed.',26)
+t(744,650,'Mean absolute error on 148 event days (mm/day)   •   Lower is better',25,'bold',grey)
+rows=[('Repeat yesterday',s['daily']['persistence'][1]),('Linear regression*',diag['sensitivity']['linear']['event_mae']),('GRU',s['daily']['gru'][1]),('GRU with penalty',s['daily']['penalty'][1]),('Two water stores',s['daily']['mean'][1])]
+for i,(label,val) in enumerate(rows):
+ y=711+i*48;t(744,y,label,26,'bold' if i==4 else 'reg')
+ box(995,y-22,995+val*45,y+1,[grey,grey,blue,teal,rust][i]);t(1012+val*45,y,format(val,'.2f'),26,'bold')
+t(744,955,'*Follow-up on the same test years. The two-store model balanced water within each window.',22,'reg',grey)
+t(62,952,'18 events   /   CAMELS-IND   /   Three runs per neural model',22,'reg',grey)
+box(62,977,1688,1033,pale)
+t(875,1014,'Neither approach improved average error. Peak-day error rose from 19.83 to 28.37 mm/day with the two-store model.',27,'bold',teal,.5)
+section(1095,'2','Hourly river levels   /   How close were the forecasts?')
+t(1688,1094,'Two river systems   •   2025–2026',24,'bold',grey,1)
+para(62,1147,628,'A separate GRU used 12 hours of local and upstream river levels plus local rain readings, usually recorded every three hours.',26)
+para(62,1286,628,'At Neamatighat, a simple linear model was closest on average. At Bantwal, repeating the latest level worked best.',26)
+t(744,1147,'Average absolute error in river height (cm)   •   Lower is better',25,'bold',grey)
+xx=[744,1066,1304,1516,1680]
+row(1198,xx,['Gauge','Ahead','Repeat last','Linear (ridge)','GRU'],True)
+line(744,1213,1688,1213)
+for i in range(4):
+ group=s['hourly'][i*6:i*6+6];name,lead=group[0][0].split('_');y=1251+i*42
+ if i==3:box(736,y-29,1688,y+9,pale)
+ row(y,xx,[name,lead,*[format(m[3]*100,'.2f') for m in group[::2]]],i==3)
+line(62,1416,1688,1416)
+section(1475,'3','Early warning   /   Did the forecast catch the first hour above danger level?')
+t(62,1524,'Neamatighat, Brahmaputra   •   Danger level 85.54 m   •   Forecasts issued six hours earlier',27,'bold',grey)
+cross=[r for r in csv.DictReader((E/'Neamatighat_6h.csv').open()) if float(r['previous'])<85.54<=float(r['observed'])]
+assert len(cross)==3
+xx=[62,464,684,888]
+row(1582,xx,['Crossing date','Measured','GRU forecast','Result'],True)
+line(62,1596,896,1596)
+for i,r in enumerate(cross):
+ hit=float(r['gru'])>=85.54
+ row(1641+i*49,xx,[['25 June 2025','29 June 2026','19 July 2026'][i],r['observed']+' m',format(float(r['gru']),'.2f')+' m','Hit' if hit else 'Miss'],True,teal if hit else rust)
+t(62,1783,'Both simpler forecasts missed all three crossings.',24,'reg',grey)
+t(968,1600,'2 of 3 crossings caught',45,'title',teal)
+t(968,1650,'16 false-high hours',35,'bold',rust)
+para(968,1694,710,'These are hours below the danger line when the GRU predicted danger. At one hour ahead it missed both crossings with complete data.',25)
+line(62,1811,1688,1811,teal,3)
+head(62,1865,'What this means for flood warnings')
+para(62,1912,1355,'A small average error can still hide a missed crossing. The six-hour result comes from only three crossings, and individual training runs caught 3, 0 and 3. These forecasts need independent testing before use in public warnings.',27)
+t(62,2007,'CAMELS-IND v2.2  •  Central Water Commission via diagram-chasing/cwc-flood-forecasts  •  CWC 2025 SOP, p. 12',22,'reg',grey)
+draw_qr(p,APP,side=190,x=1494,y=1818)
+t(1589,2020,'Explore the data',21,'bold',teal,.5)
+
+
 doc.subset_fonts()
 out=pdf.open();q=out.new_page(width=2520,height=2952);q.show_pdf_page(q.rect,doc,0)
 q.insert_link({'kind':pdf.LINK_URI,'uri':APP,'from':pdf.Rect(1494,1805,1689,2020)*pdf.Matrix(1.44,1.44)})
