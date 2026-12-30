@@ -12,6 +12,14 @@ At six hours ahead, LSTM had the lowest mean absolute error (3.22 cm) and caught
 
 A start follows 24 hours below the station threshold. Each hit must match its exact hour. The 2025–26 test includes 105,379 eligible forecasts at each of five leads. Gauges share storms and two sites were previously inspected. The hourly models have no water budget. These are retrospective tests. The CWC archive subset is covered by ODbL 1.0 separately from the MIT code license.
 
+## Threshold check
+
+At six hours, LSTM caught 29 of 92 warning starts and ridge caught 22. At danger level ridge caught 18 of 47 and LSTM caught 11. The Godavari contributed 8 versus 2. Grouping successive starts on the same river within 72 hours gave 18 groups. Gauges and groups can share storms. These rankings depend on lead time and threshold.
+
+The main results use archive metadata. The [CWC April 2025 SOP](https://cwc.gov.in/sites/default/files/sopapril2025.pdf#page=16) prints five slightly different Ganga danger levels. Applying those values to fixed six-hour forecasts gave 48 starts, with 17 ridge, 14 GRU and 10 LSTM hits. Bantwal warning levels also differ (7 m printed versus 8 m archived, page 37). That warning level was unchanged in this check. Historical operational levels have not been independently validated. Run python threshold_check.py after data.py in expand/ to reproduce the [sensitivity scores](expand/threshold_check.csv).
+
+Both daily GRUs used estimated fast and slow storage. Observations exceeded the estimated supply on 438 of 1,913 test days. Peak-day MAE in mm/day was 16.99 for linear regression, 19.83 for both GRUs and 28.37 for the two-store model. The linear and two-store comparisons reused inspected years.
+
 ## Daily study and earlier two-gauge experiments
 
 [35 × 41 inch poster](docs/poster.pdf) · [Two-page report](camp_extension/CAMP-experiment-report.pdf) · [Recompute from saved predictions](camp_extension/README.txt)

@@ -24,3 +24,5 @@ shutil.copyfile(Path('poster.pdf'),D/'poster.pdf')
 for f in ['daily_results.csv', 'hourly_results.csv', 'budget.csv', 'CAMP-experiment-report.pdf', 'Neamatighat_1h.csv', 'Neamatighat_6h.csv', 'Bantwal_1h.csv', 'Bantwal_6h.csv']:shutil.copyfile(f,D/f)
 
 for f in ['network.js','network.csv']:shutil.copyfile(f,D/f)
+
+shutil.copyfile('threshold_check.csv',D/'threshold_check.csv')
