@@ -2,7 +2,7 @@
 
 Yashraj Abhay Gaikwad · School of Computing, Illinois Institute of Technology · CAMP 2027 · P1-10
 
-[Interactive explorer](https://yashraj-gaikwad.github.io/monsoon-runoff-benchmark/) · [Sites mirror](https://camp-2027-monsoon-hydrograph-246.peppyhamster32.chatgpt.site) · [Poster](docs/poster.pdf) · [Code and protocol](EXPERIMENT_PROTOCOL.md) · [Data checks](DATA_QUALITY.md)
+[Interactive explorer](https://yashraj-gaikwad.github.io/monsoon-runoff-benchmark/) · [Sites mirror](https://camp-2027-monsoon-hydrograph-246.peppyhamster32.chatgpt.site) · [35 × 41 in poster](docs/poster.pdf) · [A1 poster](docs/poster-A1.pdf) · [Code and protocol](EXPERIMENT_PROTOCOL.md) · [Data checks](DATA_QUALITY.md)
 
 ## Hourly forecasts at 19 gauges
 

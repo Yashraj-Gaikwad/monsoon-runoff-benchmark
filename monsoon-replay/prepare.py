@@ -26,3 +26,5 @@ for f in ['daily_results.csv', 'hourly_results.csv', 'budget.csv', 'CAMP-experim
 for f in ['network.js','network.csv']:shutil.copyfile(f,D/f)
 
 shutil.copyfile('threshold_check.csv',D/'threshold_check.csv')
+
+shutil.copyfile('poster-A1.pdf',D/'poster-A1.pdf')
